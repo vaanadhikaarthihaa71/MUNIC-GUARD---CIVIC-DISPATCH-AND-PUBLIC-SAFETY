@@ -1,6 +1,6 @@
 {
-  "name": "Safety Guard",
-  "description": "A personal safety portal that uses 360° visual scanning and AI to assess immediate surroundings. Provides real-time 'STAY' or 'MOVE ON' recommendations based on environmental threats and person behavior analysis.",
+  "name": "Munic Guard",
+  "description": "Munic Guard is a civic dispatch and public safety platform for reporting municipal issues, tracking complaints, accessing voice helpline support, assessing surroundings, and sending emergency SOS alerts.",
   "requestFramePermissions": [
     "camera",
     "microphone",
