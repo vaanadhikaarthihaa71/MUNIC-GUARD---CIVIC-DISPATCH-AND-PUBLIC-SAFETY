@@ -7,6 +7,7 @@ import { telephonyRouter } from "./server/telephony/routes";
 import { validateTwilioEnv } from "./server/telephony/provider.js";
 import { authRouter } from "./server/auth";
 import { complaintsRouter } from "./server/complaintsRoutes";
+import { verifyFirestoreConnectivity } from "./server/firebaseAdmin";
 
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -694,6 +695,7 @@ async function startServer() {
     const envCheck = validateTwilioEnv();
     console.log(`Server running on http://0.0.0.0:${PORT}`);
     console.log(`[Munic Guard Setup] MOCK_MODE=${envCheck.mockMode}, Twilio Env Valid=${envCheck.valid}`);
+    void verifyFirestoreConnectivity();
   });
 }
 
