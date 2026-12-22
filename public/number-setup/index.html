@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Munic Guard Number Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">Munic Guard</a>
+      <nav class="nav-links">
+        <a href="#account-status">Account Check</a>
+        <a href="#number-provision">Number Setup</a>
+        <a href="#number-history">SQLite Ledger</a>
+        <a href="/health" target="_blank" rel="noopener">Health</a>
+      </nav>
+      <a href="/" class="btn-secondary">Back to Portal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-head">
+      <h1>Munic Guard Number Setup</h1>
+      <p class="subtitle">
+        Provision and manage ONE dedicated Twilio virtual helpline number exclusively for Munic Guard—completely separate from your personal SIM card.
+      </p>
+    </section>
+
+    <!-- Global Error / Success Banner -->
+    <div id="feedback-banner" class="banner hidden" role="alert">
+      <div class="banner-text" id="feedback-text"></div>
+      <button type="button" class="banner-close" id="feedback-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- 1. Startup Account Check -->
+    <section id="account-status" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Twilio Account &amp; Environment Check</h2>
+          <p class="meta-line" id="startup-meta">Checking credentials and Twilio account status...</p>
+        </div>
+        <button type="button" id="btn-recheck" class="btn-secondary">Refresh Check</button>
+      </div>
+
+      <div id="env-checklist" class="env-grid"></div>
+      <div id="account-summary" class="account-summary hidden"></div>
+    </section>
+
+    <!-- 2. Active Munic Guard Number OR Provisioning Workflow -->
+    <section id="number-provision" class="card">
+      <div class="card-header">
+        <div>
+          <h2>Dedicated Helpline Number</h2>
+          <p class="meta-line">Searches existing numbers first to avoid duplicates or extra charges.</p>
+        </div>
+      </div>
+
+      <!-- Shown when an active Munic Guard number exists -->
+      <div id="active-number-panel" class="hidden">
+        <div class="active-number-box">
+          <div>
+            <div class="meta-line" id="active-meta"></div>
+            <div class="phone-display" id="active-phone"></div>
+            <div class="cap-line" id="active-capabilities"></div>
+          </div>
+          <div class="action-group">
+            <button type="button" id="btn-copy-number" class="btn-primary">Copy Number</button>
+            <button type="button" id="btn-release-number" class="btn-danger">Release Number</button>
+          </div>
+        </div>
+
+        <div class="webhook-editor">
+          <label for="active-webhook-input">Voice webhook URL (optional, HTTP POST)</label>
+          <div class="webhook-row">
+            <input
+              id="active-webhook-input"
+              type="url"
+              placeholder="https://your-domain.com/api/telephony/voice/incoming"
+            />
+            <button type="button" id="btn-save-webhook" class="btn-secondary">Save Webhook</button>
+          </div>
+          <p class="help-text">Leave empty for now, or set an HTTPS URL so Twilio sends incoming calls via HTTP POST.</p>
+        </div>
+      </div>
+
+      <!-- Shown when no active Munic Guard number is provisioned yet -->
+      <div id="setup-controls-panel" class="hidden">
+        <div class="form-grid">
+          <div class="field">
+            <label for="country-select">Country</label>
+            <select id="country-select">
+              <option value="US" selected>United States (+1) — Recommended Prototype</option>
+              <option value="IN">India (+91) — Requires Regulatory Bundle</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="setup-webhook-input">Voice webhook URL (optional, HTTP POST)</label>
+            <input
+              id="setup-webhook-input"
+              type="url"
+              value=""
+              placeholder="Leave empty or enter https://.../api/telephony/voice/incoming"
+            />
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" id="btn-get-number" class="btn-primary">Get Munic Guard Number</button>
+        </div>
+
+        <!-- Step 2b: Existing other number (e.g. trial number) found on account -->
+        <div id="existing-other-panel" class="subpanel hidden">
+          <h3>Existing Number Found on Your Twilio Account</h3>
+          <p class="help-text">
+            Instead of buying a new number and paying extra charges, you can assign your existing Twilio number to Munic Guard.
+          </p>
+          <div id="existing-other-list" class="number-cards"></div>
+        </div>
+
+        <!-- Step 2c: Available voice-capable local numbers -->
+        <div id="available-numbers-panel" class="subpanel hidden">
+          <h3 id="available-heading">Available Voice-Capable Local Numbers</h3>
+          <div id="available-list" class="number-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SQLite Number Ledger -->
+    <section id="number-history" class="card">
+      <div class="card-header">
+        <div>
+          <h2>SQLite Provisioning Ledger</h2>
+          <p class="meta-line">Saved number, SID, country, purchase date, and status.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Phone Number</th>
+              <th>SID</th>
+              <th>Country</th>
+              <th>Purchased</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr>
+              <td colspan="5" class="empty-cell">No numbers provisioned yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal (Replaces browser confirm() cleanly inside iframes) -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button type="button" id="confirm-cancel" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirm-ok" class="btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

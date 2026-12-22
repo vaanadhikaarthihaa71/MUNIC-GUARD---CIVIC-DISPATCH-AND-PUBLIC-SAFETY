@@ -1,0 +1,12 @@
+{
+  "name": "Safety Guard",
+  "description": "A personal safety portal that uses 360° visual scanning and AI to assess immediate surroundings. Provides real-time 'STAY' or 'MOVE ON' recommendations based on environmental threats and person behavior analysis.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
