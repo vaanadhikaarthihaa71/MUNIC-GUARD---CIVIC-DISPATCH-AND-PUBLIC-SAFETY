@@ -133,15 +133,15 @@ export const telephonyDb = {
   },
 
   // Complaints from Telephony
-  createComplaint(complaint: CallComplaintRecord): void {
+  async createComplaint(complaint: CallComplaintRecord): Promise<void> {
     const saved: CallComplaintRecord = {
       ...complaint,
       subcategory: complaint.subcategory || undefined,
       recordingUrl: complaint.recordingUrl || undefined
     };
     complaintsByDocket.set(saved.docketId, saved);
-    // Mirror into unified server-side complaints store for Admin Portal visibility
-    complaintsStore.upsertFromTelephony(saved);
+    // Mirror into unified Firestore complaints store for Admin Portal visibility
+    await complaintsStore.upsertFromTelephony(saved);
   },
 
   getComplaints(limit = 100): CallComplaintRecord[] {

@@ -5,6 +5,7 @@
  * All direct Twilio API logic is delegated to ./provider.js.
  */
 
+import crypto from 'crypto';
 import express from 'express';
 import { telephonyDb } from './db';
 import { DepartmentInfo } from './types';
@@ -383,7 +384,7 @@ telephonyRouter.post('/voice/gather', (req, res) => {
 });
 
 // 11. Recording Completed Callback Webhook
-telephonyRouter.post('/voice/record-complete', (req, res) => {
+telephonyRouter.post('/voice/record-complete', async (req, res) => {
   const digit = (req.query.digit as string) || req.body.digit || '1';
   const fromNumber = (req.query.from as string) || req.body.From || req.body.Caller || 'Unknown Caller';
   const callSid = req.body.CallSid || `CALL_${Date.now()}`;
@@ -427,7 +428,7 @@ telephonyRouter.post('/voice/record-complete', (req, res) => {
     description = 'Citizen support request logged via Munic Guard helpline.';
   }
 
-  const docketId = `MG-TEL-${Date.now().toString().slice(-4)}`;
+  const docketId = `MG-TEL-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
   const dept = getDepartment(categoryName, mode);
 
   telephonyDb.updateCallLog(callSid, {
@@ -439,23 +440,30 @@ telephonyRouter.post('/voice/record-complete', (req, res) => {
     transcript: description
   });
 
-  telephonyDb.createComplaint({
-    id: `COMP_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-    callId: callSid,
-    docketId,
-    callerNumber: fromNumber,
-    category: reportCategory,
-    subcategory: categoryName,
-    mode,
-    description,
-    recordingUrl,
-    urgencyLevel,
-    locationAddress: 'Reported via Telephony Voice Recording',
-    status: 'Submitted',
-    departmentCode: dept.code,
-    departmentName: dept.name,
-    createdAt: Date.now()
-  });
+  try {
+    await telephonyDb.createComplaint({
+      id: `COMP_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      callId: callSid,
+      docketId,
+      callerNumber: fromNumber,
+      category: reportCategory,
+      subcategory: categoryName,
+      mode,
+      description,
+      recordingUrl,
+      urgencyLevel,
+      locationAddress: 'Reported via Telephony Voice Recording',
+      status: 'Submitted',
+      departmentCode: dept.code,
+      departmentName: dept.name,
+      createdAt: Date.now()
+    });
+  } catch (err) {
+    console.error(
+      '[Telephony] Failed to persist recorded call complaint to Firestore:',
+      err instanceof Error ? err.message : String(err)
+    );
+  }
 
   const twiml = generateRecordingCompleteTwiML();
   res.type('text/xml').send(twiml);
@@ -506,7 +514,7 @@ telephonyRouter.get('/stats', requireAdmin, (_req, res) => {
 });
 
 // 16. Call Workflow Simulator (For Mock / Testing Mode)
-telephonyRouter.post('/simulate-call', requireAdmin, (req, res) => {
+telephonyRouter.post('/simulate-call', requireAdmin, async (req, res) => {
   try {
     const {
       fromNumber = '+14155550199',
@@ -543,7 +551,7 @@ telephonyRouter.post('/simulate-call', requireAdmin, (req, res) => {
       urgencyLevel = 'Low';
     }
 
-    const docketId = `MG-TEL-${Date.now().toString().slice(-4)}`;
+    const docketId = `MG-TEL-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
     const dept = getDepartment(categoryName, mode);
     const recordingUrl = '';
 
@@ -581,7 +589,7 @@ telephonyRouter.post('/simulate-call', requireAdmin, (req, res) => {
       createdAt: Date.now()
     };
 
-    telephonyDb.createComplaint(complaintRecord);
+    await telephonyDb.createComplaint(complaintRecord);
 
     res.json({
       success: true,
