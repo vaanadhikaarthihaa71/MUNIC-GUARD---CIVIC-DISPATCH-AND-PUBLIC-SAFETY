@@ -3,6 +3,10 @@ import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
 export const EXPECTED_FIREBASE_PROJECT_ID = 'munic-guard-b5f3a';
 
+export function isFirestoreConfigured(): boolean {
+  return Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64?.trim());
+}
+
 let cachedDb: Firestore | null = null;
 
 interface RawServiceAccount {

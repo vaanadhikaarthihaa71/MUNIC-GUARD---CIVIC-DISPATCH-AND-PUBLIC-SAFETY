@@ -1,11 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Category, Report, ReportStatus, ReportMode } from '../types';
-import { analyzeReport, analyzeMultiIssueReport, getDepartmentForCategory } from '../services/geminiService';
-import { Upload, Camera, Sparkles, MapPin, AlertTriangle, ShieldCheck, ArrowRight, Building2, CheckCircle, RefreshCw, Mail, FileText, Copy, ExternalLink, X, GitCommit, Zap, Split, Layers, Columns, Phone, PhoneCall, Radio } from 'lucide-react';
+import { Category, Report, ReportStatus, ReportMode, DuplicateComplaintInfo, EmailDeliveryResult } from '../types';
+import {
+  analyzeReport,
+  analyzeMultiIssueReport,
+  getDepartmentForCategory,
+  checkDuplicateComplaint,
+  submitVerifiedComplaint,
+  getEmailDeliveryStatus,
+  retryOfficerEmail,
+  followExistingComplaint,
+  AnalysisResult,
+  DuplicateComplaintError,
+  VerificationRequestError
+} from '../services/geminiService';
+import { Upload, Camera, Sparkles, MapPin, AlertTriangle, ShieldCheck, ArrowRight, Building2, CheckCircle, RefreshCw, Mail, FileText, Copy, ExternalLink, X, GitCommit, Zap, Split, Layers, Columns, Phone, PhoneCall, Radio, Users, BookmarkCheck, Loader2 } from 'lucide-react';
 import { generateDepartmentMail, PreparedMail } from '../services/emailService';
 import { JurisdictionFlowchart, resolveJurisdiction } from './JurisdictionFlowchart';
 import { UserSession } from './LoginPage';
 import { compressImage } from '../utils/imageCompressor';
+import { computeImageFingerprint, ClientImageFingerprint } from '../utils/imageFingerprint';
 import { OfficerDispatchModal } from './OfficerDispatchModal';
 import { SplitScreenDispatchModal } from './SplitScreenDispatchModal';
 import { getDemoCompoundImage } from '../utils/demoImages';
@@ -17,10 +30,13 @@ import {
 } from '../utils/dialer';
 
 interface ReportFormProps {
-  onReportCreated: (report: Report) => void;
+  onReportCreated: (report: Report, skipServerPersist?: boolean) => void;
   reports: Report[];
   currentUser?: UserSession | null;
+  authToken?: string | null;
   onOpenIVR?: () => void;
+  onViewRecords?: () => void;
+  onComplaintFollowed?: () => void;
 }
 
 const INFRA_CATEGORIES = [
@@ -47,7 +63,15 @@ const SECURITY_CATEGORIES = [
   { id: Category.OTHER, icon: '🛠️', color: 'bg-slate-400 shadow-slate-100', dept: 'Police Bureau' },
 ];
 
-const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, currentUser, onOpenIVR }) => {
+const ReportForm: React.FC<ReportFormProps> = ({
+  onReportCreated,
+  reports: _reports,
+  currentUser,
+  authToken,
+  onOpenIVR,
+  onViewRecords,
+  onComplaintFollowed
+}) => {
   const [step, setStep] = useState(1);
   const [mode, setMode] = useState<ReportMode>(ReportMode.INFRASTRUCTURE);
   const [category, setCategory] = useState<Category | null>(null);
@@ -60,13 +84,24 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
   const [submitPhase, setSubmitPhase] = useState<string>('');
   const [isOptimizingImages, setIsOptimizingImages] = useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
-  const [rejection, setRejection] = useState<string | null>(null);
+  const [validationNotice, setValidationNotice] = useState<{
+    kind: 'mismatch' | 'unclear';
+    title: string;
+    message: string;
+  } | null>(null);
   const [isScanning360, setIsScanning360] = useState(false);
-  const [duplicateFound, setDuplicateFound] = useState<Report | null>(null);
-  const [confirmedDuplicate, setConfirmedDuplicate] = useState(false);
-  const [dispatchedReport, setDispatchedReport] = useState<{ report: Report; mail: PreparedMail } | null>(null);
+  const [duplicateFound, setDuplicateFound] = useState<DuplicateComplaintInfo | null>(null);
+  const [dispatchedReport, setDispatchedReport] = useState<{
+    report: Report;
+    mail: PreparedMail;
+    emailDelivery: EmailDeliveryResult | null;
+  } | null>(null);
   const [templatePreviewCategory, setTemplatePreviewCategory] = useState<Category | null>(null);
   const [copiedNotification, setCopiedNotification] = useState(false);
+
+  const submitInFlightRef = useRef(false);
+  const verificationCacheRef = useRef<Map<string, AnalysisResult>>(new Map());
+  const attemptKeyRef = useRef<{ signature: string; idempotencyKey: string; reportId: string } | null>(null);
   
   // Multi-Issue Dual Authority Split Screen States
   const [isMultiIssueMode, setIsMultiIssueMode] = useState(false);
@@ -87,6 +122,14 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const [followState, setFollowState] = useState<{
+    loading: boolean;
+    done: boolean;
+    alreadyFollowing: boolean;
+    count: number;
+    error: string | null;
+  }>({ loading: false, done: false, alreadyFollowing: false, count: 0, error: null });
+
   useEffect(() => {
     return () => {
       if (videoRef.current?.srcObject) {
@@ -95,43 +138,92 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
     };
   }, []);
 
+  useEffect(() => {
+    if (duplicateFound) {
+      setFollowState({
+        loading: false,
+        done: false,
+        alreadyFollowing: false,
+        count: typeof duplicateFound.followerCount === 'number' ? duplicateFound.followerCount : 0,
+        error: null
+      });
+    }
+  }, [duplicateFound?.id, duplicateFound?.followerCount]);
+
+  // Poll background officer email delivery status when pending (non-blocking after confirmation)
+  useEffect(() => {
+    const activeId = dispatchedReport?.report.id;
+    const status = dispatchedReport?.emailDelivery?.status;
+    if (!activeId || status !== 'pending' || !authToken) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    const timer = setInterval(async () => {
+      attempts += 1;
+      try {
+        const updated = await getEmailDeliveryStatus({ authToken, complaintId: activeId });
+        if (cancelled) return;
+        setDispatchedReport((prev) =>
+          prev && prev.report.id === activeId ? { ...prev, emailDelivery: updated } : prev
+        );
+        if (updated.status !== 'pending' || attempts >= 6) {
+          clearInterval(timer);
+        }
+      } catch {
+        if (attempts >= 6) clearInterval(timer);
+      }
+    }, 2000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [dispatchedReport?.report.id, dispatchedReport?.emailDelivery?.status, authToken]);
+
   const categories = mode === ReportMode.INFRASTRUCTURE ? INFRA_CATEGORIES : SECURITY_CATEGORIES;
 
-  const getDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
-    const R = 6371e3; // metres
-    const φ1 = (lat1 * Math.PI) / 180;
-    const φ2 = (lat2 * Math.PI) / 180;
-    const Δφ = ((lat2 - lat1) * Math.PI) / 180;
-    const Δλ = ((lon2 - lon1) * Math.PI) / 180;
-
-    const a =
-      Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-      Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-    return R * c; // in metres
+  // Helper to reset validation/retry caches when evidence or category changes
+  const resetVerificationState = () => {
+    setValidationNotice(null);
+    setDuplicateFound(null);
+    setSubmitError(null);
+    setFollowState({ loading: false, done: false, alreadyFollowing: false, count: 0, error: null });
+    attemptKeyRef.current = null;
   };
 
-  const checkForDuplicate = (targetCategory?: Category) => {
-    const checkCat = targetCategory || category;
-    if (!location.lat || !location.lng || !checkCat) return null;
-    
-    // Find reports of same category within 50 meters
-    const duplicate = reports.find(r => {
-      if (r.category !== checkCat) return false;
-      if (!r.location.latitude || !r.location.longitude) return false;
-      
-      const dist = getDistance(
-        location.lat!,
-        location.lng!,
-        r.location.latitude,
-        r.location.longitude
-      );
-      
-      return dist < 50; // 50 meters threshold
-    });
-    
-    return duplicate || null;
+  const handleFollowDuplicate = async () => {
+    if (!duplicateFound) return;
+    if (!authToken) {
+      setFollowState((prev) => ({
+        ...prev,
+        error: 'Please sign in again to follow this complaint.'
+      }));
+      return;
+    }
+
+    setFollowState((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const result = await followExistingComplaint({
+        authToken,
+        complaintId: duplicateFound.id
+      });
+      setFollowState({
+        loading: false,
+        done: true,
+        alreadyFollowing: Boolean(result.alreadyFollowing),
+        count: typeof result.followerCount === 'number' ? result.followerCount : followState.count,
+        error: null
+      });
+      if (onComplaintFollowed) {
+        onComplaintFollowed();
+      }
+    } catch (err: any) {
+      setFollowState((prev) => ({
+        ...prev,
+        loading: false,
+        error: err?.message || 'Unable to follow this complaint right now.'
+      }));
+    }
   };
 
   const extractVideoFrames = async (videoUrl: string): Promise<string[]> => {
@@ -262,9 +354,11 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
     }
   };
 
-  // Main Submit Handler for all 3 subdivisions
-  const handleSubmit = async (skipDuplicateCheck = false) => {
+  // Main Submit Handler: strict sequential pipeline with zero silent bypasses
+  const handleSubmit = async () => {
+    if (submitInFlightRef.current) return;
     setSubmitError(null);
+
     if ((images.length === 0 && !video) || !manualAddress) {
       setSubmitError("Please provide photo evidence and location address.");
       return;
@@ -275,10 +369,16 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
       return;
     }
 
-    // MULTI-ISSUE COMPOUND DISPATCH (e.g. Road Repair & Sewage in single image)
+    if (!authToken) {
+      setSubmitError("Your session has expired. Please sign in again to submit a complaint.");
+      return;
+    }
+
+    // MULTI-ISSUE COMPOUND DISPATCH (existing dual-issue workflow preserved)
     if (isMultiIssueMode) {
+      submitInFlightRef.current = true;
       setIsSubmitting(true);
-      setSubmitPhase("Analyzing multiple issues in photo...");
+      setSubmitPhase("Checking uploaded image...");
       try {
         let analysisImages = [...images];
         if (video) {
@@ -288,7 +388,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
 
         const multiResult = await analyzeMultiIssueReport(analysisImages, description);
 
-        setSubmitPhase("Preparing department notices for both authorities...");
+        setSubmitPhase("Submitting complaint...");
 
         const baseAddress = manualAddress || "Civic Transit Cross Corridor";
         const caseIdA = `REP-ROAD-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
@@ -344,21 +444,21 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
           mailB,
           overallSummary: multiResult.overallSummary
         });
-
-        setIsSubmitting(false);
-        setSubmitPhase('');
-        return;
-      } catch (err) {
+      } catch (err: any) {
         console.error("Multi-issue submission failed:", err);
-        setSubmitError("Unable to complete dual-issue analysis. Please try again.");
+        setSubmitError(err?.message || "Unable to complete dual-issue analysis. Please try again.");
+      } finally {
+        submitInFlightRef.current = false;
         setIsSubmitting(false);
         setSubmitPhase('');
-        return;
       }
+      return;
     }
 
+    submitInFlightRef.current = true;
     setIsSubmitting(true);
-    setSubmitPhase("Preparing evidence files...");
+    setSubmitPhase("Checking uploaded image...");
+
     try {
       let analysisImages = [...images];
       if (video) {
@@ -366,37 +466,80 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
         analysisImages = [...analysisImages, ...frames];
       }
 
-      setSubmitPhase("Reviewing submitted image...");
-      // Run Gemini visual inspection
-      const result = await analyzeReport(mode, category, analysisImages, description);
-      
-      // 1. False Allegation / Integrity Audit
-      if (result.isFalseAccusation) {
-        setRejection(result.rejectionReason || "The uploaded image does not appear to show a municipal infrastructure or public safety issue.");
-        setIsSubmitting(false);
-        setSubmitPhase('');
+      const primaryImage = analysisImages[0] || '';
+      const fingerprint: ClientImageFingerprint = primaryImage
+        ? await computeImageFingerprint(primaryImage)
+        : { sha256: '', dHash: '', aHash: '', colorSig: [] };
+
+      const cacheKey = `${mode}::${category || 'AUTO'}::${fingerprint.sha256 || primaryImage.slice(0, 64)}`;
+
+      // STEP 1: Category-specific image verification (cached per image+category to avoid duplicate AI calls)
+      let result = verificationCacheRef.current.get(cacheKey);
+      if (!result) {
+        result = await analyzeReport(mode, category, analysisImages, description);
+        if (result.verificationStatus === 'PASS') {
+          verificationCacheRef.current.set(cacheKey, result);
+        }
+      }
+
+      if (result.verificationStatus === 'MISMATCH') {
+        setValidationNotice({
+          kind: 'mismatch',
+          title: "Image Doesn't Match the Selected Category",
+          message: "The uploaded image doesn't appear to show the issue selected. Please check your selection or upload a relevant image to continue."
+        });
         return;
       }
 
-      setSubmitPhase("Preparing department referral...");
+      if (result.verificationStatus === 'UNCLEAR') {
+        setValidationNotice({
+          kind: 'unclear',
+          title: 'Please Upload a Clearer Image',
+          message: result.rejectionReason || 'The uploaded image is too blurry or dark to review. Please upload a clearer photo to continue.'
+        });
+        return;
+      }
 
-      const finalCategory = result.detectedCategory || category || Category.OTHER;
+      const finalCategory = (mode === ReportMode.AUTO_DETECT ? result.detectedCategory : category) || category || Category.OTHER;
 
-      // 2. Duplicate Detection
-      if (!confirmedDuplicate && !skipDuplicateCheck) {
-        const duplicate = checkForDuplicate(finalCategory);
-        if (duplicate) {
-          setDuplicateFound(duplicate);
-          setIsSubmitting(false);
+      // STEP 2: Shared backend duplicate complaint detection (50m radius + SHA-256 + perceptual hash + AI)
+      setSubmitPhase("Checking for existing complaints...");
+      if (primaryImage) {
+        const dupResult = await checkDuplicateComplaint({
+          authToken,
+          category: finalCategory,
+          latitude: location.lat,
+          longitude: location.lng,
+          image: primaryImage,
+          fingerprint
+        });
+
+        if (dupResult.isDuplicate && dupResult.existingComplaint) {
+          setDuplicateFound(dupResult.existingComplaint);
           return;
         }
       }
 
-      // 3. Department Resolution
+      // STEP 3: Submit verified, non-duplicate complaint and immediately trigger officer email notification
+      setSubmitPhase("Submitting complaint...");
+      const attemptSig = `${mode}::${finalCategory}::${fingerprint.sha256}::${location.lat ?? ''}::${location.lng ?? ''}::${manualAddress}`;
+      if (!attemptKeyRef.current || attemptKeyRef.current.signature !== attemptSig) {
+        const randomSuffix =
+          typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        attemptKeyRef.current = {
+          signature: attemptSig,
+          idempotencyKey: `idem-${randomSuffix}`,
+          reportId: `REP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
+        };
+      }
+
+      const { reportId, idempotencyKey } = attemptKeyRef.current;
       const finalDepartment = result.department || getDepartmentForCategory(finalCategory, mode);
 
       const createdReport: Report = {
-        id: `REP-${Math.random().toString(36).substr(2, 6).toUpperCase()}`,
+        id: reportId,
         mode,
         category: finalCategory,
         description: description || result.detectedIssue || `${finalCategory} reported for municipal action`,
@@ -414,13 +557,34 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
         reporterName: currentUser?.name || 'Citizen Reporter'
       };
 
+      const submitRes = await submitVerifiedComplaint({
+        authToken,
+        report: createdReport,
+        idempotencyKey,
+        fingerprint
+      });
+
       const mail = generateDepartmentMail(createdReport);
-      setDispatchedReport({ report: createdReport, mail });
-      setIsSubmitting(false);
-    } catch (err) {
+      setDispatchedReport({
+        report: createdReport,
+        mail,
+        emailDelivery: submitRes.emailDelivery
+      });
+    } catch (err: any) {
+      if (err instanceof DuplicateComplaintError) {
+        setDuplicateFound(err.existingComplaint);
+        return;
+      }
+      if (err instanceof VerificationRequestError) {
+        setSubmitError(err.message);
+        return;
+      }
       console.error("Submission failed:", err);
       setSubmitError("Unable to submit complaint right now. Please try again.");
+    } finally {
+      submitInFlightRef.current = false;
       setIsSubmitting(false);
+      setSubmitPhase('');
     }
   };
 
@@ -452,82 +616,201 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
   return (
     <div className="animate-in fade-in duration-500 pb-24">
       
-      {/* Integrity / False Allegation Rejection Notice */}
-      {rejection && (
-        <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl text-center mb-8 border-2 border-rose-500/60 animate-in zoom-in-95">
-          <div className="w-16 h-16 bg-rose-500/20 text-rose-500 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 border border-rose-500/40">
-            🛡️
+      {/* Image Category Validation Notice (calm, human, non-accusatory) */}
+      {validationNotice && (
+        <div role="alert" className="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200 mb-6 space-y-5">
+          <div className="space-y-2">
+            <h3 className="text-slate-900 font-bold text-lg tracking-tight leading-snug">
+              {validationNotice.title}
+            </h3>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              {validationNotice.message}
+            </p>
           </div>
-          <h3 className="text-white font-black italic uppercase tracking-tighter text-lg mb-2">Evidence Not Recognized</h3>
-          <p className="text-slate-300 text-sm mb-6 leading-relaxed bg-slate-950/80 p-4 rounded-2xl border border-white/5">
-            {rejection}
-          </p>
-          <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-6">
-            Please upload a clear photo showing the municipal infrastructure or public safety issue.
-          </p>
-            <button 
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button
+              type="button"
               onClick={() => {
-                setRejection(null); 
-                setConfirmedDuplicate(false);
-                setIsMultiIssueMode(false);
-                setStep(1); 
-                setImages([]); 
+                resetVerificationState();
+                setImages([]);
                 setVideo(null);
-              }} 
-              className="w-full bg-indigo-600 text-white font-black py-4 rounded-2xl text-xs uppercase tracking-widest shadow-xl active:scale-95"
+                setStep(2);
+              }}
+              className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors"
             >
-              Upload Valid Evidence
+              Upload Another Image
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetVerificationState();
+                setStep(1);
+              }}
+              className="sm:w-auto px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+            >
+              Change Category
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Duplicate Report Detected Modal */}
+      {/* Duplicate Complaint Notice (blocks duplicate creation, offers Follow Issue) */}
       {duplicateFound && (
-        <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl text-center mb-8 border-2 border-amber-500/50 animate-in zoom-in-95">
-          <div className="w-16 h-16 bg-amber-500/20 text-amber-400 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4 border border-amber-500/40">
-            ⚠️
+        <div role="alert" className="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200 mb-6 space-y-5">
+          <div className="space-y-2">
+            <h3 className="text-slate-900 font-bold text-lg tracking-tight leading-snug">
+              Similar Complaint Already Reported
+            </h3>
+            <p className="text-slate-600 text-sm leading-relaxed">
+              This issue appears to have already been reported by another citizen nearby. You can follow it to track updates without submitting a duplicate report.
+            </p>
           </div>
-          <h3 className="text-white font-black italic uppercase tracking-tighter text-lg mb-2">Similar Complaint Found</h3>
-          <p className="text-slate-300 text-sm mb-4">
-            A complaint for <strong className="text-amber-400">{duplicateFound.category}</strong> was already submitted within 50 meters of this location on {new Date(duplicateFound.timestamp).toLocaleDateString()}.
-          </p>
-          <p className="text-slate-500 text-[10px] uppercase tracking-widest mb-8 leading-relaxed">
-            Duplicate submissions may slow down department review times.
-          </p>
-          <div className="flex flex-col gap-3">
-            <button 
-              onClick={() => {
-                setConfirmedDuplicate(true);
-                setDuplicateFound(null);
-                handleSubmit(true);
-              }} 
-              className="w-full bg-indigo-600 text-white font-black py-4 rounded-2xl text-xs uppercase tracking-widest shadow-lg"
-            >
-              Submit Anyway
-            </button>
-            <button 
-              onClick={() => {
-                setDuplicateFound(null);
-                setConfirmedDuplicate(false);
-                setIsMultiIssueMode(false);
-                setStep(1);
-                setCategory(null);
-                setImages([]);
-                setVideo(null);
-              }} 
-              className="w-full bg-slate-800 text-slate-400 font-black py-4 rounded-2xl text-xs uppercase tracking-widest"
-            >
-              Cancel Submission
-            </button>
+
+          <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 flex gap-4 items-start">
+            {duplicateFound.image ? (
+              <img
+                src={duplicateFound.image}
+                alt={`Existing complaint ${duplicateFound.id}`}
+                className="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0"
+              />
+            ) : (
+              <div className="w-20 h-20 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 text-xs shrink-0">
+                No photo
+              </div>
+            )}
+            <div className="min-w-0 space-y-1.5 text-sm">
+              <div className="font-mono text-xs text-slate-500">
+                Ref: <span className="font-semibold text-slate-900">{duplicateFound.id}</span>
+              </div>
+              <div className="font-semibold text-slate-900 leading-snug">
+                {duplicateFound.category}
+              </div>
+              <div className="text-slate-600 text-xs">
+                Distance: <span className="font-semibold text-slate-900">{Math.round(duplicateFound.distanceMeters)} m away</span>
+              </div>
+              {duplicateFound.department && (
+                <div className="text-slate-500 text-xs truncate">
+                  {duplicateFound.department}
+                </div>
+              )}
+              {followState.count > 0 && (
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 pt-0.5">
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {followState.count} {followState.count === 1 ? 'citizen following' : 'citizens following'}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
+
+          {followState.error && (
+            <div className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+              {followState.error}
+            </div>
+          )}
+
+          {followState.done ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+              <div className="flex items-start gap-2.5 text-emerald-900 text-sm">
+                <BookmarkCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <p className="leading-relaxed">
+                  {followState.alreadyFollowing
+                    ? "You're already linked to this complaint. Updates are available in your Records."
+                    : "You're following this issue. Updates will appear in your Records."}
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                {onViewRecords && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetVerificationState();
+                      onViewRecords();
+                    }}
+                    className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors"
+                  >
+                    View My Records
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetVerificationState();
+                    setImages([]);
+                    setVideo(null);
+                    setCategory(null);
+                    setIsMultiIssueMode(false);
+                    setStep(1);
+                  }}
+                  className="sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                >
+                  Report a Different Issue
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={followState.loading}
+                onClick={handleFollowDuplicate}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+              >
+                {followState.loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Following issue...</span>
+                  </>
+                ) : (
+                  <>
+                    <BookmarkCheck className="w-4 h-4" />
+                    <span>Follow This Issue</span>
+                  </>
+                )}
+              </button>
+
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetVerificationState();
+                    setImages([]);
+                    setVideo(null);
+                    setStep(2);
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                >
+                  Upload Another Image
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetVerificationState();
+                    setImages([]);
+                    setVideo(null);
+                    setCategory(null);
+                    setIsMultiIssueMode(false);
+                    setStep(1);
+                  }}
+                  className="flex-1 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                >
+                  Report a Different Issue
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
       {/* Main Dispatch Center Interface */}
-      {!rejection && !duplicateFound && (
+      {!validationNotice && !duplicateFound && (
         <div className="space-y-6">
-          <div>
-            <h2 className="text-2xl font-black italic tracking-tighter uppercase text-slate-900">Dispatch Center</h2>
+          <div className="space-y-1">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Dispatch Center</h2>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Select a category, attach clear photo evidence, and lock the location to submit your report.
+            </p>
           </div>
 
           {/* DIVISION SELECTOR: CITY REPAIR & PUBLIC SAFETY */}
@@ -538,8 +821,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                 setMode(ReportMode.INFRASTRUCTURE); 
                 setCategory(null); 
                 setIsMultiIssueMode(false);
-                setConfirmedDuplicate(false);
-                setSubmitError(null);
+                resetVerificationState();
                 setStep(1); 
               }} 
               className={`flex-1 py-3 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
@@ -557,8 +839,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                 setMode(ReportMode.SECURITY); 
                 setCategory(null); 
                 setIsMultiIssueMode(false);
-                setConfirmedDuplicate(false);
-                setSubmitError(null);
+                resetVerificationState();
                 setStep(1); 
               }} 
               className={`flex-1 py-3 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
@@ -641,10 +922,10 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                   ←
                 </button>
                 <div>
-                  <h3 className="text-lg font-black italic uppercase tracking-tighter text-slate-900">
+                  <h3 className="text-lg font-bold tracking-tight text-slate-900">
                     {isMultiIssueMode ? "Dual-Issue Proof Collection" : "Proof Collection"}
                   </h3>
-                  <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider">
+                  <p className="text-xs font-medium text-indigo-600 mt-0.5">
                     {isMultiIssueMode 
                       ? "Split-Screen Multi-Authority Dispatch (e.g. Road Repair & Sewage)"
                       : `Category: ${category}`}
@@ -729,20 +1010,20 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                 multiple 
                 className="hidden" 
                 onChange={async (e) => {
-                  const files = e.currentTarget.files;
-                  if (files && files.length > 0) {
+                  const input = e.currentTarget;
+                  const fileList = input.files ? (Array.from(input.files) as File[]) : [];
+                  input.value = '';
+                  if (fileList.length > 0) {
                     setIsOptimizingImages(true);
                     try {
-                      const fileList = Array.from(files) as File[];
                       const compressed = await Promise.all(
-                        fileList.map(f => compressImage(f, 1024, 1024, 0.78))
+                        fileList.map(f => compressImage(f, 768, 768, 0.72))
                       );
                       setImages(prev => [...prev, ...compressed.filter(Boolean)]);
                     } finally {
                       setIsOptimizingImages(false);
                     }
                   }
-                  e.currentTarget.value = '';
                 }} 
               />
 
@@ -753,14 +1034,14 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                 capture="environment" 
                 className="hidden" 
                 onChange={(e) => {
-                  const files = e.currentTarget.files;
-                  if (files && files.length > 0) {
-                    const file = files[0] as File;
+                  const input = e.currentTarget;
+                  const file = input.files && input.files.length > 0 ? (input.files[0] as File) : null;
+                  input.value = '';
+                  if (file) {
                     const r = new FileReader();
                     r.onload = () => setVideo(r.result as string);
                     r.readAsDataURL(file);
                   }
-                  e.currentTarget.value = '';
                 }} 
               />
 
@@ -871,8 +1152,8 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
                   ←
                 </button>
                 <div>
-                  <h3 className="text-lg font-black italic uppercase tracking-tighter text-slate-900">Location &amp; Department Routing</h3>
-                  <p className="text-[9px] font-mono text-indigo-600 font-bold">Step 3 of 3 &bull; Location &amp; Authority Details</p>
+                  <h3 className="text-lg font-bold tracking-tight text-slate-900">Location &amp; Department Routing</h3>
+                  <p className="text-xs font-medium text-indigo-600 mt-0.5">Step 3 of 3 &bull; Location &amp; Authority Details</p>
                 </div>
               </div>
 
@@ -986,9 +1267,19 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
               )}
 
               {submitError && (
-                <div role="alert" className="flex items-start gap-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
-                  <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-                  <span>{submitError}</span>
+                <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                    <span>{submitError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => handleSubmit()}
+                    className="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-semibold shrink-0 disabled:opacity-50"
+                  >
+                    Try Again
+                  </button>
                 </div>
               )}
 
@@ -996,13 +1287,13 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
               <button 
                 type="button"
                 disabled={isSubmitting || !manualAddress || (images.length === 0 && !video)} 
-                onClick={() => handleSubmit(false)} 
+                onClick={() => handleSubmit()} 
                 className="w-full bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 hover:from-indigo-500 hover:to-indigo-700 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2.5 active:scale-95 text-xs uppercase tracking-widest disabled:opacity-40 transition-all"
               >
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>{submitPhase || "Preparing complaint submission..."}</span>
+                    <span>{submitPhase || "Checking uploaded image..."}</span>
                   </>
                 ) : isMultiIssueMode ? (
                   <>
@@ -1127,10 +1418,44 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
         <OfficerDispatchModal
           report={dispatchedReport.report}
           mail={dispatchedReport.mail}
-          onClose={() => setDispatchedReport(null)}
-          onViewInHistory={(rep) => {
-            onReportCreated(rep);
+          emailDelivery={dispatchedReport.emailDelivery}
+          onRetryEmail={
+            authToken
+              ? async () => {
+                  try {
+                    const updated = await retryOfficerEmail({
+                      authToken,
+                      complaintId: dispatchedReport.report.id
+                    });
+                    setDispatchedReport((prev) =>
+                      prev ? { ...prev, emailDelivery: updated } : prev
+                    );
+                  } catch (err: any) {
+                    setDispatchedReport((prev) =>
+                      prev && prev.emailDelivery
+                        ? {
+                            ...prev,
+                            emailDelivery: {
+                              ...prev.emailDelivery,
+                              status: 'failed',
+                              error: err?.message || 'Retry failed. Please try again.'
+                            }
+                          }
+                        : prev
+                    );
+                  }
+                }
+              : undefined
+          }
+          onClose={() => {
+            onReportCreated(dispatchedReport.report, true);
             setDispatchedReport(null);
+            attemptKeyRef.current = null;
+          }}
+          onViewInHistory={(rep) => {
+            onReportCreated(rep, true);
+            setDispatchedReport(null);
+            attemptKeyRef.current = null;
           }}
         />
       )}
@@ -1155,7 +1480,7 @@ const ReportForm: React.FC<ReportFormProps> = ({ onReportCreated, reports, curre
             setVideo(null);
             setDescription('');
             setIsMultiIssueMode(false);
-            setConfirmedDuplicate(false);
+            resetVerificationState();
             setStep(1);
           }}
         />

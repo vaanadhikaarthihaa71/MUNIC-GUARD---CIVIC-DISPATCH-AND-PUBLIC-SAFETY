@@ -179,9 +179,16 @@ const App: React.FC = () => {
     }
   }, [authToken, handleLogout]);
 
-  const handleReportCreated = useCallback((newReport: Report) => {
-    setReports(prev => [newReport, ...prev]);
-    void persistComplaintToServer(newReport);
+  const handleReportCreated = useCallback((newReport: Report, skipServerPersist = false) => {
+    setReports(prev => {
+      if (prev.some(r => r.id === newReport.id)) return prev;
+      return [newReport, ...prev];
+    });
+    if (skipServerPersist) {
+      setComplaintsVersion((v) => v + 1);
+    } else {
+      void persistComplaintToServer(newReport);
+    }
     if (userSession?.role !== 'admin') {
       handleTabChange('history');
     }
@@ -248,7 +255,10 @@ const App: React.FC = () => {
               onReportCreated={handleReportCreated}
               reports={reports}
               currentUser={userSession}
+              authToken={authToken}
               onOpenIVR={() => setShowIVRModal(true)}
+              onViewRecords={() => handleTabChange('history')}
+              onComplaintFollowed={() => setComplaintsVersion((v) => v + 1)}
             />
           </div>
         )}

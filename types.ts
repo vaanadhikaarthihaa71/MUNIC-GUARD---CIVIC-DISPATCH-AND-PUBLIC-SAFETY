@@ -94,15 +94,48 @@ export interface MultiIssueAnalysisResult {
 
 export type ApprovalStatus = 'Pending' | 'Approved' | 'Rejected';
 
+export type VerificationStatus = 'PASS' | 'MISMATCH' | 'UNCLEAR';
+
+export type EmailDeliveryStatus = 'pending' | 'sent' | 'failed' | 'not_configured';
+
+export interface EmailDeliveryResult {
+  status: EmailDeliveryStatus;
+  recipient: string;
+  provider?: string;
+  attempts: number;
+  messageId?: string;
+  error?: string;
+  sentAt?: number;
+  updatedAt: number;
+}
+
+export interface DuplicateComplaintInfo {
+  id: string;
+  category: string;
+  department: string;
+  image: string | null;
+  distanceMeters: number;
+  registeredAt: number;
+  matchType: 'exact_sha256' | 'perceptual_hash' | 'visual_ai';
+  similarityScore: number;
+  followerCount?: number;
+}
+
 export interface CitizenComplaintRecord {
   id: string;
   registeredAt: number;
   department: string;
   category: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
   image: string | null;
   approvalStatus: ApprovalStatus;
   source?: string;
+  emailDeliveryStatus?: EmailDeliveryStatus;
+  officerEmail?: string;
+  followerCount?: number;
+  isFollowing?: boolean;
 }
 
 export interface AdminComplaintRecord {
@@ -114,7 +147,15 @@ export interface AdminComplaintRecord {
   department: string;
   category: string;
   location: string;
+  latitude?: number;
+  longitude?: number;
   image: string | null;
   approvalStatus: ApprovalStatus;
   approvalUpdatedAt?: number;
+  emailDeliveryStatus?: EmailDeliveryStatus;
+  emailDeliveryAttempts?: number;
+  emailDeliveryError?: string;
+  emailProvider?: string;
+  officerEmail?: string;
+  followerCount?: number;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Report, Category } from '../types';
+import { Report, Category, EmailDeliveryResult } from '../types';
 import { PreparedMail } from '../services/emailService';
 import { resolveJurisdiction } from './JurisdictionFlowchart';
 import { 
@@ -18,12 +18,15 @@ import {
   FileText, 
   Sparkles,
   ExternalLink,
-  FileSpreadsheet
+  FileSpreadsheet,
+  RefreshCw
 } from 'lucide-react';
 
 interface OfficerDispatchModalProps {
   report: Report;
   mail: PreparedMail;
+  emailDelivery?: EmailDeliveryResult | null;
+  onRetryEmail?: () => Promise<void>;
   onClose: () => void;
   onViewInHistory: (report: Report) => void;
 }
@@ -31,12 +34,25 @@ interface OfficerDispatchModalProps {
 export const OfficerDispatchModal: React.FC<OfficerDispatchModalProps> = ({
   report,
   mail,
+  emailDelivery,
+  onRetryEmail,
   onClose,
   onViewInHistory
 }) => {
   const [currentSlide, setCurrentSlide] = useState<number>(0);
   const [copiedNotification, setCopiedNotification] = useState(false);
   const [isDispatched, setIsDispatched] = useState(false);
+  const [isRetryingEmail, setIsRetryingEmail] = useState(false);
+
+  const handleRetryClick = async () => {
+    if (!onRetryEmail || isRetryingEmail) return;
+    setIsRetryingEmail(true);
+    try {
+      await onRetryEmail();
+    } finally {
+      setIsRetryingEmail(false);
+    }
+  };
 
   // Touch swipe state for horizontal slide navigation
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -295,6 +311,60 @@ export const OfficerDispatchModal: React.FC<OfficerDispatchModalProps> = ({
                   </span>
                 </div>
               </div>
+
+              {/* Officer Email Notification Status (distinct from complaint submission) */}
+              {emailDelivery && (
+                <div className={`rounded-2xl p-4 border shadow-sm space-y-2 ${
+                  emailDelivery.status === 'sent'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                    : emailDelivery.status === 'failed'
+                      ? 'bg-amber-50 border-amber-200 text-amber-950'
+                      : emailDelivery.status === 'pending'
+                        ? 'bg-indigo-50 border-indigo-200 text-indigo-950'
+                        : 'bg-slate-100 border-slate-200 text-slate-800'
+                }`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold">
+                      {emailDelivery.status === 'sent'
+                        ? 'Officer email sent'
+                        : emailDelivery.status === 'failed'
+                          ? 'Complaint submitted — email not delivered yet'
+                          : emailDelivery.status === 'pending'
+                            ? 'Complaint submitted — sending officer email in background'
+                            : 'Complaint submitted — automatic email not configured'}
+                    </span>
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-white/80 border border-slate-200/80">
+                      {emailDelivery.status === 'sent'
+                        ? 'Confirmed'
+                        : emailDelivery.status === 'failed'
+                          ? 'Failed'
+                          : emailDelivery.status === 'pending'
+                            ? 'Sending'
+                            : 'Not configured'}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed opacity-90">
+                    {emailDelivery.status === 'sent'
+                      ? `Confirmed by ${emailDelivery.provider} for ${emailDelivery.recipient}.`
+                      : emailDelivery.status === 'failed'
+                        ? `Your complaint (#${report.id}) is saved. Email notification to ${emailDelivery.recipient} could not be completed${emailDelivery.error ? `: ${emailDelivery.error}` : '.'}`
+                        : emailDelivery.status === 'pending'
+                          ? `Your complaint (#${report.id}) is saved. We are notifying ${emailDelivery.recipient} in the background.`
+                          : `Your complaint (#${report.id}) is saved. Automatic email delivery is not configured on the server yet; you can still send the prepared notice manually below.`}
+                  </p>
+                  {emailDelivery.status === 'failed' && onRetryEmail && (
+                    <button
+                      type="button"
+                      onClick={handleRetryClick}
+                      disabled={isRetryingEmail}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isRetryingEmail ? 'animate-spin' : ''}`} />
+                      <span>{isRetryingEmail ? 'Retrying email...' : 'Retry Officer Email'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Target Authority Card */}
               <div className="bg-gradient-to-br from-indigo-50/90 via-violet-50/50 to-white rounded-2xl p-4 border border-indigo-200/80 shadow-sm space-y-2.5">

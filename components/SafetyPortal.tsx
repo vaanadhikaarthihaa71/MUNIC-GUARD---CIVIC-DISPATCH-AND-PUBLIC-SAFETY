@@ -277,7 +277,7 @@ const SafetyPortal: React.FC = () => {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       const res = await fetch("/api/analyze-safety", {
         method: "POST",
@@ -288,15 +288,15 @@ const SafetyPortal: React.FC = () => {
 
       clearTimeout(timeoutId);
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(`Server status ${res.status}`);
+        throw new Error(data?.error || `Server status ${res.status}`);
       }
 
-      const data = await res.json();
       const text = data.text || "Assessment complete.";
       const isDangerous = data.safetyStatus === 'DANGEROUS';
       
-      setSafetyStatus(data.safetyStatus || 'SAFE');
+      setSafetyStatus(data.safetyStatus || 'UNKNOWN');
       if (typeof data.safetyScore === 'number') {
         setSafetyScore(data.safetyScore);
       }
@@ -317,11 +317,11 @@ const SafetyPortal: React.FC = () => {
       speakText(`${voiceAlert} ${cleanSummary}`);
     } catch (e: any) {
       console.error("Analysis error:", e);
-      addLog("Automated assessment unavailable; showing baseline guidance.", 'info');
-      setSafetyStatus('SAFE');
-      setSafetyScore(85);
+      addLog(e?.message || "Automated assessment unavailable right now. Please try again.", 'warn');
+      setSafetyStatus('UNKNOWN');
+      setSafetyScore(null);
       setRecommendation('REMAIN ALERT');
-      setDiagnostic('BASELINE GUIDANCE');
+      setDiagnostic('ASSESSMENT UNAVAILABLE');
       speakText("Automated assessment is unavailable right now. Please stay alert to your surroundings.");
     } finally {
       setIsAnalyzing(false);
