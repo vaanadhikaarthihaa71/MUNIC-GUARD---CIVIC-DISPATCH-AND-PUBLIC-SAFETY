@@ -582,23 +582,23 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
   };
 
   return (
-    <div className="fixed inset-0 z-[160] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-slate-900 border-2 border-indigo-500/50 rounded-3xl shadow-2xl overflow-hidden flex flex-col my-auto max-h-[94vh]">
+    <div className="fixed inset-0 z-[160] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-lg mg-modal overflow-hidden flex flex-col my-auto max-h-[94vh]">
         
         {/* Softphone Master Header */}
-        <div className="bg-gradient-to-r from-indigo-800 via-indigo-700 to-slate-900 px-4 py-3 text-white border-b border-indigo-500/30 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 shadow-inner">
-              <PhoneCall className={`w-5 h-5 text-white ${callState !== 'IDLE' && callState !== 'CALL_ENDED' ? 'animate-bounce text-emerald-300' : ''}`} />
+        <div className="bg-white px-5 py-3.5 text-slate-900 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shrink-0 shadow-xs">
+              <PhoneCall className={`w-4 h-4 text-white ${callState !== 'IDLE' && callState !== 'CALL_ENDED' ? 'animate-pulse' : ''}`} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-black italic uppercase tracking-tight">Munic Guard Voice Helpline</h3>
-                <span className="bg-emerald-400 text-slate-950 text-[7px] font-mono font-black px-1.5 py-0.2 rounded-full uppercase">
+                <h3 className="text-sm font-bold uppercase tracking-tight text-slate-900">Munic Guard Voice Helpline</h3>
+                <span className="bg-blue-50 text-blue-800 border border-blue-100 text-[8.5px] font-mono font-semibold px-1.5 py-0.5 rounded-lg uppercase">
                   VOICE
                 </span>
               </div>
-              <p className="text-[9px] text-indigo-200 font-mono">
+              <p className="text-[10px] text-slate-500 font-mono tabular-nums">
                 In-App Voice Support &bull; Toll-Free: {MUNIC_GUARD_DISPLAY_TRUNK}
               </p>
             </div>
@@ -612,10 +612,10 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                 setIsAudioMuted(!isAudioMuted);
                 if (!isAudioMuted) stopSpeaking();
               }}
-              className={`p-1.5 rounded-lg border text-xs transition-all ${
+              className={`p-2 rounded-xl border text-xs transition-colors ${
                 isAudioMuted 
-                  ? 'bg-rose-950/80 border-rose-600 text-rose-300' 
-                  : 'bg-indigo-900/80 border-indigo-500 text-indigo-200'
+                  ? 'bg-red-50 border-red-200 text-red-700' 
+                  : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100/70'
               }`}
               title={isAudioMuted ? "Unmute Voice" : "Mute Voice"}
             >
@@ -629,7 +629,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                 stopSpeaking();
                 onClose();
               }}
-              className="w-8 h-8 rounded-xl bg-black/40 hover:bg-black/60 text-white flex items-center justify-center font-bold text-sm transition-all"
+              className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm transition-colors"
             >
               ✕
             </button>
@@ -638,25 +638,25 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
 
         {/* Floating Toast Notification */}
         {toastMessage && (
-          <div className="bg-emerald-500 text-slate-950 px-4 py-2 text-xs font-black flex items-center justify-between shadow-lg animate-in slide-in-from-top-1 shrink-0">
+          <div className="bg-emerald-50 border-b border-emerald-200 text-emerald-900 px-4 py-2 text-xs font-semibold flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-slate-950 shrink-0" />
+              <CheckCircle className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{toastMessage}</span>
             </div>
-            <button onClick={() => setToastMessage(null)} className="text-slate-950 font-bold ml-2">✕</button>
+            <button onClick={() => setToastMessage(null)} className="text-emerald-700 font-bold ml-2">✕</button>
           </div>
         )}
 
         {/* Tab Selector */}
-        <div className="bg-slate-950 px-4 py-2 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-1.5">
+        <div className="bg-slate-50/80 px-5 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
               onClick={() => setActiveTab('softphone')}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                 activeTab === 'softphone'
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                  : 'text-slate-400 hover:text-white bg-slate-900'
+                  ? 'bg-blue-700 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700 bg-white border border-slate-200'
               }`}
             >
               <Smartphone className="w-3.5 h-3.5" />
@@ -666,23 +666,23 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
             <button
               type="button"
               onClick={() => setActiveTab('button_phone')}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                 activeTab === 'button_phone'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/30'
-                  : 'text-slate-400 hover:text-white bg-slate-900'
+                  ? 'bg-blue-700 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700 bg-white border border-slate-200'
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
-              <span>Feature Phone Mode</span>
+              <span>Feature Phone</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('directory')}
-              className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all ${
                 activeTab === 'directory'
-                  ? 'bg-slate-800 text-amber-300 border border-amber-500/30'
-                  : 'text-slate-400 hover:text-white bg-slate-900'
+                  ? 'bg-blue-700 text-white shadow-xs'
+                  : 'text-slate-700 hover:bg-blue-50 hover:text-blue-700 bg-white border border-slate-200'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
@@ -691,7 +691,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
           </div>
 
           {/* Language Selector */}
-          <div className="flex items-center gap-1 text-[8px] font-mono font-bold bg-slate-900 p-1 rounded-xl border border-slate-800">
+          <div className="flex items-center gap-0.5 text-[9px] font-mono font-semibold bg-white p-1 rounded-xl border border-slate-200">
             {(['en', 'hi', 'ta'] as Language[]).map(lang => (
               <button
                 key={lang}
@@ -700,10 +700,10 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                   setLanguage(lang);
                   triggerToast(`Language switched to: ${lang === 'hi' ? 'Hindi (हिंदी)' : lang === 'ta' ? 'Tamil (தமிழ்)' : 'English'}`);
                 }}
-                className={`px-2 py-0.5 rounded-lg uppercase transition-all ${
+                className={`px-2 py-0.5 rounded-lg uppercase transition-colors ${
                   language === lang 
-                    ? 'bg-indigo-600 text-white font-black' 
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-blue-700 text-white font-bold' 
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {lang}
@@ -713,89 +713,88 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-4 overflow-y-auto space-y-4 flex-1">
+        <div className="p-5 overflow-y-auto space-y-4 flex-1 bg-slate-50/50">
 
           {/* TAB 1: MODERN VIRTUAL SOFTPHONE CONSOLE */}
           {activeTab === 'softphone' && (
             <div className="space-y-4">
               
-              {/* Softphone LCD Display Box */}
-              <div className="bg-slate-950 rounded-2xl p-4 border-2 border-indigo-500/30 shadow-inner space-y-3">
-                <div className="flex items-center justify-between text-[9px] font-mono">
+              {/* Softphone Status Display Box */}
+              <div className="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 space-y-3 shadow-xs">
+                <div className="flex items-center justify-between text-[9.5px] font-mono">
                   <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${callState !== 'IDLE' && callState !== 'CALL_ENDED' ? 'bg-emerald-400 animate-ping' : 'bg-slate-600'}`}></span>
-                    <span className="text-slate-400">STATUS:</span>
-                    <strong className="text-emerald-400 font-bold uppercase">{callState}</strong>
+                    <span className={`w-2 h-2 rounded-full ${callState !== 'IDLE' && callState !== 'CALL_ENDED' ? 'bg-emerald-600 animate-ping' : 'bg-slate-400'}`}></span>
+                    <span className="text-slate-500">STATUS:</span>
+                    <strong className="text-blue-900 font-bold uppercase">{callState}</strong>
                   </div>
 
                   {callState !== 'IDLE' && callState !== 'CALL_ENDED' && (
-                    <div className="flex items-center gap-1.5 text-amber-300 font-mono font-bold text-xs bg-slate-900 px-2 py-0.5 rounded-lg border border-slate-800">
-                      <Clock className="w-3.5 h-3.5 animate-spin" />
+                    <div className="flex items-center gap-1.5 text-blue-800 font-mono font-bold text-xs bg-white px-2.5 py-0.5 rounded-lg border border-blue-200 tabular-nums">
+                      <Clock className="w-3.5 h-3.5" />
                       <span>{formatDuration(callDuration)}</span>
                     </div>
                   )}
                 </div>
 
                 {/* Dialed Extension & Preview */}
-                <div className="bg-slate-900/90 rounded-xl p-3 border border-slate-800 flex items-center justify-between">
+                <div className="bg-white rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between gap-2">
                   <div>
-                    <span className="text-[8px] font-mono uppercase tracking-widest text-slate-500 block">
+                    <span className="text-[8.5px] font-mono uppercase tracking-wider text-slate-500 block">
                       Target Munic Guard Line
                     </span>
-                    <div className="text-2xl font-mono font-black text-amber-300 tracking-wider">
+                    <div className="text-2xl font-mono font-bold text-blue-800 tracking-wider tabular-nums">
                       {dialBuffer ? `Ext ${dialBuffer}` : 'Ext 100 (Central)'}
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-black text-white flex items-center gap-1 justify-end">
-                      <span>{activeExtInfo.icon}</span>
+                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1 justify-end">
                       <span>{activeExtInfo.departmentName}</span>
                     </span>
-                    <span className="text-[9px] font-mono text-emerald-400">
+                    <span className="text-[9.5px] font-mono text-blue-700">
                       Voice Helpline Channel
                     </span>
                   </div>
                 </div>
 
-                {/* Live LCD Transcript with Animated Audio Bar */}
-                <div className="bg-black/60 rounded-xl p-3 border border-indigo-500/20 space-y-2">
-                  <div className="flex items-center justify-between text-[8px] font-mono text-slate-500">
+                {/* Live Transcript */}
+                <div className="bg-white rounded-xl p-3.5 border border-blue-100 space-y-1.5">
+                  <div className="flex items-center justify-between text-[8.5px] font-mono text-slate-500">
                     <span>OPERATOR AUDIO TRANSCRIPT</span>
                     {callState !== 'IDLE' && callState !== 'CALL_ENDED' && (
-                      <span className="text-indigo-400 flex items-center gap-1">
-                        <span className="w-1 h-2 bg-indigo-400 animate-pulse"></span>
-                        <span className="w-1 h-3 bg-indigo-400 animate-pulse"></span>
-                        <span className="w-1 h-4 bg-indigo-400 animate-pulse"></span>
-                        LIVE VOICE SYNTHESIS
+                      <span className="text-blue-700 flex items-center gap-1 font-semibold">
+                        <span className="w-1 h-2 bg-blue-700 animate-pulse rounded-full"></span>
+                        <span className="w-1 h-3 bg-blue-700 animate-pulse rounded-full"></span>
+                        <span className="w-1 h-2.5 bg-blue-700 animate-pulse rounded-full"></span>
+                        LIVE VOICE
                       </span>
                     )}
                   </div>
-                  <p className="text-xs font-mono text-emerald-300 leading-relaxed font-semibold min-h-[38px]">
+                  <p className="text-xs font-mono text-slate-800 leading-relaxed min-h-[38px]">
                     &gt; {lcdTranscript}
                   </p>
                 </div>
 
                 {/* Microphone Speech-To-Text / Voice Note Bar (Active during call) */}
                 {callState !== 'IDLE' && callState !== 'CALL_ENDED' && (
-                  <div className="bg-indigo-950/40 rounded-xl p-2.5 border border-indigo-500/30 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="bg-white rounded-xl p-3 border border-blue-100 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 overflow-hidden">
                       <button
                         type="button"
                         onClick={toggleSpeechRecognition}
-                        className={`p-2 rounded-xl transition-all ${
+                        className={`p-2 rounded-xl transition-colors ${
                           isRecordingMic 
-                            ? 'bg-rose-600 text-white animate-pulse' 
-                            : 'bg-indigo-600 hover:bg-indigo-500 text-white'
+                            ? 'bg-red-600 text-white' 
+                            : 'bg-blue-700 hover:bg-blue-800 text-white'
                         }`}
                         title="Talk into Microphone"
                       >
-                        {isRecordingMic ? <Mic className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
+                        <Mic className="w-4 h-4" />
                       </button>
                       <div className="truncate">
-                        <span className="text-[9px] font-bold text-white block">
+                        <span className="text-[10px] font-bold text-slate-900 block">
                           {isRecordingMic ? 'Listening... Speak now!' : 'Voice Grievance Input'}
                         </span>
-                        <span className="text-[8px] font-mono text-slate-400 truncate block">
+                        <span className="text-[9px] font-mono text-slate-500 truncate block">
                           {recordedVoiceNote || 'Tap microphone to speak complaint verbally'}
                         </span>
                       </div>
@@ -804,7 +803,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                     <button
                       type="button"
                       onClick={() => handleKeypadPress('#')}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-black uppercase px-2.5 py-1.5 rounded-lg active:scale-95 transition-all shrink-0"
+                      className="bg-emerald-700 hover:bg-emerald-800 text-white text-[9.5px] font-bold uppercase px-3 py-1.5 rounded-xl transition-colors shrink-0"
                     >
                       Confirm [#]
                     </button>
@@ -832,14 +831,14 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                     key={item.key}
                     type="button"
                     onClick={() => handleKeypadPress(item.key)}
-                    className={`py-3 px-2 rounded-2xl border text-center transition-all active:scale-95 flex flex-col items-center justify-center ${
+                    className={`py-2.5 px-2 rounded-xl border text-center transition-all flex flex-col items-center justify-center ${
                       lastKeyPressed === item.key 
-                        ? 'bg-indigo-500 text-white border-white scale-95 shadow-lg' 
-                        : 'bg-slate-800 hover:bg-slate-700/80 border-slate-700 text-white'
+                        ? 'bg-blue-700 text-white border-blue-700 shadow-xs' 
+                        : 'bg-white hover:bg-blue-50 hover:border-blue-200 border-slate-200 text-slate-900 shadow-xs'
                     }`}
                   >
-                    <span className="text-xl font-mono font-black">{item.key}</span>
-                    <span className="text-[8px] font-mono text-slate-400 tracking-tight">{item.sub}</span>
+                    <span className="text-lg font-mono font-bold tabular-nums">{item.key}</span>
+                    <span className={`text-[8.5px] font-mono tracking-tight ${lastKeyPressed === item.key ? 'text-blue-100' : 'text-slate-500'}`}>{item.sub}</span>
                   </button>
                 ))}
               </div>
@@ -850,9 +849,9 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                   <button
                     type="button"
                     onClick={() => handleStartCall(dialBuffer || '100')}
-                    className="col-span-2 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 active:scale-95 text-white font-black py-4 rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-950/60 transition-all"
+                    className="col-span-2 bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs"
                   >
-                    <Phone className="w-5 h-5 fill-white animate-pulse" />
+                    <Phone className="w-4 h-4 fill-white" />
                     <span>Call Munic Guard Dispatch Desk</span>
                   </button>
                 ) : (
@@ -860,7 +859,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                     <button
                       type="button"
                       onClick={() => handleKeypadPress('#')}
-                      className="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg transition-all"
+                      className="bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs"
                     >
                       <Check className="w-4 h-4" />
                       <span>Send Input (#)</span>
@@ -869,7 +868,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                     <button
                       type="button"
                       onClick={handleEndCall}
-                      className="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-black py-3.5 rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-rose-950/50 transition-all"
+                      className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors shadow-xs"
                     >
                       <PhoneOff className="w-4 h-4 fill-white" />
                       <span>End Call</span>
@@ -879,13 +878,13 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
               </div>
 
               {/* Native Android Dialer Button */}
-              <div className="bg-slate-950/80 border border-indigo-500/30 rounded-2xl p-3 flex items-center justify-between gap-3">
+              <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-xs">
                 <div className="space-y-0.5">
-                  <span className="text-[9px] font-bold text-white flex items-center gap-1.5 uppercase">
-                    <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="text-[10px] font-bold text-slate-900 flex items-center gap-1.5 uppercase">
+                    <Smartphone className="w-3.5 h-3.5 text-blue-700" />
                     <span>Using an Android Mobile Phone?</span>
                   </span>
-                  <p className="text-[9px] text-slate-400">
+                  <p className="text-[10px] text-slate-600">
                     You can also launch your Android dialer directly with the private trunk line:
                   </p>
                 </div>
@@ -893,7 +892,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                 <button
                   type="button"
                   onClick={() => handleAndroidDial(MUNIC_GUARD_PRIVATE_TRUNK)}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[9px] uppercase px-3 py-2 rounded-xl flex items-center gap-1.5 active:scale-95 transition-all shrink-0"
+                  className="bg-blue-700 hover:bg-blue-800 text-white font-semibold text-[10px] uppercase px-3 py-2 rounded-xl flex items-center gap-1.5 transition-colors shrink-0"
                 >
                   <PhoneCall className="w-3 h-3" />
                   <span>Dial on Mobile</span>
@@ -906,22 +905,22 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
           {/* TAB 2: CLASSIC BUTTON PHONE KEYPAD MODE (NOKIA / JIOBHARAT SIMULATION) */}
           {activeTab === 'button_phone' && (
             <div className="space-y-4">
-              <div className="bg-gradient-to-b from-slate-800 to-slate-900 border-4 border-slate-700 rounded-3xl p-4 shadow-2xl space-y-4 max-w-sm mx-auto">
+              <div className="bg-slate-100 border border-slate-200 rounded-2xl p-4 space-y-4 max-w-sm mx-auto shadow-xs">
                 
-                {/* Nokia Style Amber Backlight LCD */}
-                <div className="bg-[#b3c788] text-slate-950 p-3.5 rounded-xl border-2 border-slate-700 shadow-inner font-mono text-center space-y-2">
-                  <div className="flex items-center justify-between text-[8px] font-black border-b border-slate-800/20 pb-1">
+                {/* Classic Backlight LCD */}
+                <div className="bg-[#c9d7a5] text-slate-950 p-3.5 rounded-xl border border-slate-400/70 font-mono text-center space-y-2">
+                  <div className="flex items-center justify-between text-[8px] font-bold border-b border-slate-800/20 pb-1">
                     <span>MUNIC-GUARD 2G</span>
                     <span>BAT 98% ▮▮▮</span>
                   </div>
 
-                  <div className="text-xs font-black tracking-wider py-1 truncate">
+                  <div className="text-xs font-bold tracking-wider py-1 truncate tabular-nums">
                     {callState !== 'IDLE' && callState !== 'CALL_ENDED' 
                       ? `CALL: EXT ${dialBuffer || '100'} (${formatDuration(callDuration)})`
                       : `*MG-100# READY`}
                   </div>
 
-                  <div className="text-[9.5px] leading-tight text-slate-900 font-bold bg-[#a4b877] p-2 rounded border border-[#8f9f68] min-h-[44px] text-left">
+                  <div className="text-[9.5px] leading-tight text-slate-900 font-semibold bg-[#b9c893] p-2.5 rounded-lg border border-[#9aab74] min-h-[44px] text-left">
                     {lcdTranscript}
                   </div>
                 </div>
@@ -937,7 +936,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                         handleKeypadPress('1');
                       }
                     }}
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1 shadow-md active:scale-95"
+                    className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1 transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 fill-white" />
                     <span>Call / Select</span>
@@ -946,7 +945,7 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                   <button
                     type="button"
                     onClick={handleEndCall}
-                    className="bg-rose-600 hover:bg-rose-500 text-white font-black py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1 shadow-md active:scale-95"
+                    className="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-1 transition-colors"
                   >
                     <PhoneOff className="w-3.5 h-3.5 fill-white" />
                     <span>End</span>
@@ -960,10 +959,10 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                       key={k}
                       type="button"
                       onClick={() => handleKeypadPress(k)}
-                      className={`h-11 rounded-xl font-mono font-black text-lg flex items-center justify-center border shadow transition-all active:scale-90 ${
+                      className={`h-11 rounded-xl font-mono font-bold text-lg flex items-center justify-center border transition-all ${
                         lastKeyPressed === k 
-                          ? 'bg-amber-400 text-slate-950 border-amber-300' 
-                          : 'bg-slate-700 text-white hover:bg-slate-600 border-slate-600'
+                          ? 'bg-blue-700 text-white border-blue-700 shadow-xs' 
+                          : 'bg-white text-slate-900 hover:bg-blue-50 border-slate-200 shadow-xs'
                       }`}
                     >
                       {k}
@@ -978,10 +977,10 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
           {activeTab === 'directory' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold block">
                   Department Extensions Directory
                 </span>
-                <span className="text-[8px] font-mono text-emerald-400">
+                <span className="text-[9px] font-mono text-blue-700 font-semibold">
                   Direct Routing
                 </span>
               </div>
@@ -990,35 +989,32 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                 {MUNIC_GUARD_PRIVATE_EXTENSIONS.map((ext) => (
                   <div
                     key={ext.extension}
-                    className="bg-slate-950/80 border border-slate-800 hover:border-indigo-500/50 p-3 rounded-2xl flex items-center justify-between gap-3 transition-all"
+                    className="bg-white border border-slate-200 hover:border-blue-300 hover:shadow-sm p-3.5 rounded-2xl flex items-center justify-between gap-3 transition-all"
                   >
                     <div className="space-y-0.5 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">{ext.icon}</span>
-                        <span className="text-xs font-black text-white">{ext.departmentName}</span>
-                        <span className="text-[8px] font-mono bg-indigo-950 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-800 font-bold">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold text-slate-900">{ext.departmentName}</span>
+                        <span className="text-[9px] font-mono bg-blue-50 text-blue-800 px-1.5 py-0.5 rounded-lg border border-blue-100 font-semibold">
                           Ext {ext.extension}
                         </span>
                       </div>
-                      <p className="text-[9.5px] text-slate-400 leading-tight">
+                      <p className="text-[10px] text-slate-600 leading-tight">
                         {ext.description}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDialBuffer(ext.extension);
-                          setActiveTab('softphone');
-                          handleStartCall(ext.extension);
-                        }}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white font-black text-[9px] uppercase px-3 py-2 rounded-xl flex items-center gap-1 active:scale-95 shadow transition-all"
-                      >
-                        <PhoneCall className="w-3 h-3" />
-                        <span>Dial Ext</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDialBuffer(ext.extension);
+                        setActiveTab('softphone');
+                        handleStartCall(ext.extension);
+                      }}
+                      className="bg-blue-700 hover:bg-blue-800 text-white font-semibold text-[10px] uppercase px-3 py-2 rounded-xl flex items-center gap-1 transition-colors shrink-0"
+                    >
+                      <PhoneCall className="w-3 h-3" />
+                      <span>Dial Ext</span>
+                    </button>
                   </div>
                 ))}
               </div>
@@ -1027,37 +1023,37 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
 
           {/* COMPLETED DOCKET RECEIPT & SMS PREVIEW */}
           {generatedReport && (
-            <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 border-2 border-emerald-500/60 rounded-2xl p-4 text-white shadow-xl space-y-3 animate-in zoom-in-95">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-black">
-                    ✓
+            <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 text-slate-900 space-y-3 shadow-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-bold">
+                    <CheckCircle className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-black italic uppercase tracking-tight text-emerald-300">
+                    <h4 className="text-xs font-bold uppercase tracking-tight text-emerald-900">
                       Complaint Reference Issued
                     </h4>
-                    <span className="text-[9px] font-mono text-slate-400">
-                      Reference ID: <strong className="text-white font-mono">{generatedReport.id}</strong>
+                    <span className="text-[10px] font-mono text-slate-600 tabular-nums">
+                      Reference ID: <strong className="text-slate-900 font-mono">{generatedReport.id}</strong>
                     </span>
                   </div>
                 </div>
 
-                <span className="text-[8px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">
+                <span className="text-[9px] font-mono bg-white text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-lg font-semibold">
                   Status: SUBMITTED
                 </span>
               </div>
 
               {/* SMS Confirmation Preview */}
-              <div className="bg-slate-950/90 rounded-xl p-3 border border-emerald-500/30 text-[10px] font-mono space-y-1.5 text-slate-300">
-                <div className="flex items-center justify-between text-slate-400 text-[8px] border-b border-slate-800 pb-1">
+              <div className="bg-white rounded-xl p-3 border border-emerald-200/80 text-[10px] font-mono space-y-1.5 text-slate-700">
+                <div className="flex items-center justify-between text-slate-500 text-[8.5px] border-b border-slate-100 pb-1">
                   <span>SMS SUMMARY &bull; {callerPhone}</span>
                   <span>ESCALATION POLICY: 7 DAYS</span>
                 </div>
-                <p className="text-slate-200">
+                <p className="text-slate-800">
                   &quot;Complaint [{generatedReport.id}] submitted for {generatedReport.department.name}. Unresolved complaints pending beyond 7 days may be escalated for review.&quot;
                 </p>
-                <div className="text-[8.5px] text-emerald-400 font-bold pt-1">
+                <div className="text-[9px] text-emerald-700 font-bold pt-1">
                   ✓ Saved to Munic Guard complaint records
                 </div>
               </div>
@@ -1070,16 +1066,16 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
                     setCopiedNumber(true);
                     setTimeout(() => setCopiedNumber(false), 2000);
                   }}
-                  className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold text-[9px] py-2 rounded-xl flex items-center justify-center gap-1.5 border border-slate-700 transition-all active:scale-95"
+                  className="flex-1 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-[10px] py-2 rounded-xl flex items-center justify-center gap-1.5 border border-slate-200 transition-colors"
                 >
-                  {copiedNumber ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedNumber ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedNumber ? "Copied Docket!" : "Copy Docket ID"}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[9px] uppercase py-2 rounded-xl active:scale-95 transition-all"
+                  className="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-[10px] uppercase py-2 rounded-xl transition-colors"
                 >
                   View in Records
                 </button>
@@ -1090,14 +1086,14 @@ export const RuralIVRModal: React.FC<RuralIVRModalProps> = ({ isOpen, onClose, o
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-slate-950 px-4 py-3 border-t border-slate-800 flex items-center justify-between text-[9px] text-slate-500 font-mono shrink-0">
+        <div className="bg-white px-5 py-3 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500 font-mono shrink-0">
           <span>Munic Guard Civic Helpline &bull; Direct Citizen Support</span>
           <button
             onClick={() => {
               stopSpeaking();
               onClose();
             }}
-            className="text-slate-400 hover:text-white font-bold uppercase tracking-wider text-[10px]"
+            className="text-blue-700 hover:text-blue-900 font-bold uppercase tracking-wider text-[10px]"
           >
             Close
           </button>

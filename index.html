@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#4f46e5">
-    <title>Munic Guard | Civic Dispatch and Public Safety</title>
+    <meta name="theme-color" content="#1d4ed8">
+    <title>Munic Guard | CIVIC DISPATCH AND PUBLIC SAFETY</title>
     <meta name="description" content="Munic Guard is a civic dispatch and public safety platform for reporting municipal issues, tracking complaints, accessing voice helpline support, assessing surroundings, and sending emergency SOS alerts.">
-    <meta property="og:title" content="Munic Guard | Civic Dispatch and Public Safety">
+    <meta property="og:title" content="Munic Guard | CIVIC DISPATCH AND PUBLIC SAFETY">
     <meta property="og:description" content="Munic Guard is a civic dispatch and public safety platform for reporting municipal issues, tracking complaints, accessing voice helpline support, assessing surroundings, and sending emergency SOS alerts.">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,16 +16,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary: #4f46e5;
-            --secondary: #f43f5e;
-            --bg-canvas: #0f172a;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-deep: #1e3a8a;
+            --secondary: #dc2626;
+            --bg-canvas: #ffffff;
+            --border-subtle: #e2e8f0;
+            --border-accent: #bfdbfe;
+            --tint-blue: #eff6ff;
         }
         body { 
             font-family: 'Inter', sans-serif; 
             background-color: var(--bg-canvas);
-            background-image: 
-                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
-            background-size: 24px 24px;
+            color: #0f172a;
             -webkit-font-smoothing: antialiased;
             overscroll-behavior-y: contain;
             user-select: none;
@@ -46,9 +49,9 @@
           position: absolute;
           width: 100%;
           height: 2px;
-          background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+          background: linear-gradient(90deg, transparent, var(--primary), transparent);
           animation: scan-line 2s linear infinite;
-          box-shadow: 0 0 15px var(--secondary);
+          box-shadow: 0 0 12px rgba(29, 78, 216, 0.45);
           z-index: 10;
         }
 
@@ -58,23 +61,84 @@
         }
         .rotate-slow { animation: rotate-slow 10s linear infinite; }
 
-        input:focus, textarea:focus {
+        input:focus, textarea:focus, select:focus {
             outline: none;
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
         }
 
         /* Safe area for mobile notch */
         .safe-top { padding-top: env(safe-area-inset-top); }
         .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 
-        /* Tech corner accents */
-        .corner-bracket {
+        /* Reusable Munic Guard modern SaaS surface utilities */
+        .mg-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+        }
+        .mg-modal {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Animated Helpline Bar */
+        .helpline-bar {
+            background: linear-gradient(90deg, #183496 0%, #254FCB 100%);
+        }
+        @keyframes helpline-ring {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.9;
+            }
+            100% {
+                transform: scale(1.62);
+                opacity: 0;
+            }
+        }
+        .helpline-ring {
             position: absolute;
-            width: 16px;
-            height: 16px;
-            border-color: rgba(79, 70, 229, 0.3);
+            inset: 0;
+            border-radius: 9999px;
+            border: 1.5px solid #93c5fd;
             pointer-events: none;
-            z-index: 60;
+            animation: helpline-ring 1.8s ease-out infinite;
+        }
+        .helpline-ring-delay {
+            animation-delay: 0.9s;
+        }
+        @keyframes helpline-sheen {
+            0% {
+                transform: translateX(-140%) skewX(-22deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            68% {
+                opacity: 1;
+            }
+            82%, 100% {
+                transform: translateX(340%) skewX(-22deg);
+                opacity: 0;
+            }
+        }
+        .helpline-btn-sheen {
+            position: absolute;
+            top: -15%;
+            bottom: -15%;
+            left: 0;
+            width: 34%;
+            background: linear-gradient(
+                90deg,
+                rgba(147, 197, 253, 0) 0%,
+                rgba(147, 197, 253, 0.55) 50%,
+                rgba(147, 197, 253, 0) 100%
+            );
+            pointer-events: none;
+            animation: helpline-sheen 2.1s ease-in-out infinite;
         }
     </style>
 <script type="importmap">
@@ -88,7 +152,7 @@
 </script>
 <link rel="stylesheet" href="/index.css">
 </head>
-<body class="text-slate-900 overflow-hidden">
+<body class="bg-white text-slate-900 overflow-hidden">
     <div id="root"></div>
 <script type="module" src="/index.tsx"></script>
 </body>

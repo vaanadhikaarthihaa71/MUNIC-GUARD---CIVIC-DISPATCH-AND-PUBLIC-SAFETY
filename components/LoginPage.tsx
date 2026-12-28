@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Shield, User, Phone, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { User, Phone, Loader2, AlertCircle, ArrowRight } from 'lucide-react';
+import { BrandLockup, BRAND_NAME, BRAND_TAGLINE } from './BrandLockup';
 
 export interface UserSession {
   name: string;
@@ -71,115 +72,125 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="h-screen w-full bg-slate-950 text-white flex items-center justify-center p-4 sm:p-6 relative overflow-y-auto">
-      {/* Subtle ambient background accents matching Munic Guard palette */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -left-32 w-80 h-80 bg-indigo-600/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-violet-600/20 rounded-full blur-3xl" />
-      </div>
-
-      <div className="w-full max-w-md relative z-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        {/* Brand Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 shadow-2xl shadow-indigo-500/30 mb-4 ring-4 ring-indigo-500/20">
-            <Shield className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-black italic uppercase tracking-tighter text-white leading-none">
-            Munic Guard
-          </h1>
-          <p className="text-[10px] font-mono tracking-[0.22em] text-indigo-300 uppercase mt-2">
-            Civic Dispatch &amp; Public Safety
-          </p>
-        </div>
-
-        {/* Unified Login Card */}
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-[0_25px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl space-y-5"
-        >
-          {/* Full Name Field */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="login-full-name"
-              className="text-[10px] font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5"
-            >
-              <User className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Full Name</span>
-            </label>
-            <input
-              id="login-full-name"
-              name="fullName"
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="Enter your full name"
-              disabled={isSubmitting}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-2xl px-4 py-3 text-sm font-medium text-white placeholder:text-slate-500 transition-colors disabled:opacity-60"
-            />
+    <div className="min-h-screen h-screen w-full bg-slate-50/70 text-slate-900 flex flex-col overflow-y-auto select-text">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-14">
+        <div className="w-full max-w-[440px]">
+          {/* Brand Header */}
+          <div className="mb-7">
+            <BrandLockup variant="stacked" size="md" />
           </div>
 
-          {/* Mobile Number Field */}
-          <div className="space-y-1.5">
-            <label
-              htmlFor="login-mobile-number"
-              className="text-[10px] font-black uppercase tracking-wider text-slate-300 flex items-center gap-1.5"
-            >
-              <Phone className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Mobile Number</span>
-            </label>
-            <input
-              id="login-mobile-number"
-              name="mobileNumber"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel"
-              value={mobile}
-              onChange={(e) => {
-                setMobile(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="Enter your mobile number"
-              disabled={isSubmitting}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-2xl px-4 py-3 text-sm font-mono font-medium text-white placeholder:text-slate-500 transition-colors disabled:opacity-60"
-            />
-          </div>
+          {/* Welcome & Sign-In Panel */}
+          <div className="mg-card overflow-hidden">
+            <form onSubmit={handleSubmit} noValidate className="p-7 sm:p-8 space-y-6">
+              {/* Welcome Heading */}
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-bold tracking-tight leading-tight text-slate-900">
+                  Welcome <span className="text-blue-700">Back</span>
+                </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Enter your credentials to access your dashboard.
+                </p>
+              </div>
 
-          {/* Error Feedback */}
-          {error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 p-3 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-medium leading-snug"
-            >
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              <span>{error}</span>
+              <div className="h-px bg-slate-100" aria-hidden="true" />
+
+              <div className="space-y-4">
+                {/* Full Name Field (Existing login identifier) */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="login-full-name"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Full Name
+                  </label>
+                  <div className="relative">
+                    <User className="w-4 h-4 text-blue-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-full-name"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (error) setError('');
+                      }}
+                      placeholder="Enter your full name"
+                      disabled={isSubmitting}
+                      className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-700 focus:ring-2 focus:ring-blue-100 rounded-xl pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 transition-all disabled:bg-slate-50 disabled:opacity-70"
+                    />
+                  </div>
+                </div>
+
+                {/* Mobile Number Field (Existing credential field) */}
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="login-mobile-number"
+                    className="block text-sm font-semibold text-slate-800"
+                  >
+                    Mobile Number
+                  </label>
+                  <div className="relative">
+                    <Phone className="w-4 h-4 text-blue-700 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      id="login-mobile-number"
+                      name="mobileNumber"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      value={mobile}
+                      onChange={(e) => {
+                        setMobile(e.target.value);
+                        if (error) setError('');
+                      }}
+                      placeholder="Enter your mobile number"
+                      disabled={isSubmitting}
+                      className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-700 focus:ring-2 focus:ring-blue-100 rounded-xl pl-10 pr-4 py-3 text-sm font-mono text-slate-900 placeholder:text-slate-400 transition-all disabled:bg-slate-50 disabled:opacity-70"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Error Feedback */}
+              {error && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200/80 text-red-800 text-xs leading-snug"
+                >
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {/* Primary Full-Width Solid Blue Sign In Button */}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 active:bg-blue-900 disabled:opacity-70 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl shadow-[0_1px_2px_rgba(29,78,216,0.18)] hover:shadow-[0_4px_12px_-2px_rgba(29,78,216,0.28)] flex items-center justify-center gap-2 transition-all"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Subtle bottom brand strip */}
+            <div className="bg-slate-50/80 border-t border-slate-100 px-7 sm:px-8 py-3.5 flex items-center justify-between gap-2 text-[10px] font-semibold text-slate-600">
+              <span className="shrink-0 text-slate-800">{BRAND_NAME}</span>
+              <span className="text-blue-700 tracking-wide text-right">{BRAND_TAGLINE}</span>
             </div>
-          )}
-
-          {/* Single Continue Button */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3.5 px-4 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 disabled:opacity-70 disabled:cursor-not-allowed text-white font-black text-xs uppercase tracking-wider rounded-2xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Verifying...</span>
-              </>
-            ) : (
-              <>
-                <span>Continue to Munic Guard</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
-        </form>
-      </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 };

@@ -460,39 +460,37 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-12">
       {/* Top Banner & Control Center Header */}
-      <div className="bg-slate-900 text-white rounded-3xl p-5 border border-slate-800 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+      <div className="mg-card text-slate-900 p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2.5 py-0.5 rounded-lg text-[9.5px] font-mono font-semibold uppercase tracking-wider bg-blue-50 text-blue-800 border border-blue-100">
                 Cloud Telephony IVR
               </span>
               {stats?.mode === 'mock' ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                <span className="px-2.5 py-0.5 rounded-lg text-[9.5px] font-mono font-semibold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                   Mock / Sandbox Mode
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span className="px-2.5 py-0.5 rounded-lg text-[9.5px] font-mono font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                   Live Carrier API
                 </span>
               )}
             </div>
-            <h2 className="text-2xl font-black italic uppercase tracking-tighter mt-1 text-white">
-              Munic Guard Telephony
+            <h2 className="text-xl font-bold uppercase tracking-tight mt-2.5 text-slate-900">
+              Munic <span className="text-blue-700">Guard</span> Telephony
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5 max-w-md">
+            <p className="text-xs text-slate-600 mt-0.5 max-w-md">
               Automated virtual hotline for non-smartphone citizens, rural callers, and voice grievance dispatch.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setShowSimulator(true)}
-              className="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-lg shadow-indigo-600/30 transition-all"
+              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>Test IVR Call</span>
@@ -500,7 +498,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
             <button
               onClick={() => setShowSetupGuide(true)}
-              className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-slate-700 transition-all"
+              className="bg-white hover:bg-blue-50 text-slate-700 hover:text-blue-700 font-semibold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-slate-200 transition-colors"
               title="Provider Webhook & Twilio Setup Guide"
             >
               <Settings className="w-3.5 h-3.5" />
@@ -510,41 +508,41 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             <button
               onClick={() => fetchTelephonyData()}
               disabled={refreshing}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 transition-all"
+              className="p-2 rounded-xl bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 transition-colors"
               title="Refresh Telephony Logs"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-indigo-400' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-blue-700' : ''}`} />
             </button>
           </div>
         </div>
 
         {/* Notifications & Alert Feedbacks */}
         {errorMessage && (
-          <div className="mt-4 p-3 bg-rose-950/80 border border-rose-500/50 rounded-2xl text-xs text-rose-200 flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="mt-4 p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-800 flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
             <div className="flex-1">
               <strong>Telephony Alert:</strong> {errorMessage}
             </div>
-            <button onClick={() => setErrorMessage(null)} className="text-rose-400 hover:text-white font-bold">&times;</button>
+            <button onClick={() => setErrorMessage(null)} className="text-red-600 hover:text-red-900 font-bold">&times;</button>
           </div>
         )}
 
         {successMessage && (
-          <div className="mt-4 p-3 bg-emerald-950/80 border border-emerald-500/50 rounded-2xl text-xs text-emerald-200 flex items-start gap-2.5 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mt-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <div className="flex-1">
               <strong>Success:</strong> {successMessage}
             </div>
-            <button onClick={() => setSuccessMessage(null)} className="text-emerald-400 hover:text-white font-bold">&times;</button>
+            <button onClick={() => setSuccessMessage(null)} className="text-emerald-600 hover:text-emerald-900 font-bold">&times;</button>
           </div>
         )}
       </div>
 
       {/* Section 0: Startup Check (Twilio API Key & Account Status) */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+      <div className="mg-card p-5 sm:p-6 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>
-            <h3 className="text-sm font-black italic uppercase tracking-tight text-slate-900">Munic Guard Number Setup — Startup Check</h3>
+            <h3 className="text-sm font-bold uppercase tracking-tight text-slate-900">Munic Guard Number Setup — Startup Check</h3>
             <p className="text-xs text-slate-500">
               {startupCheck?.mockMode
                 ? 'MOCK_MODE=true is active — Twilio calls are skipped and unique simulated numbers are generated for free.'
@@ -557,7 +555,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             href="/number-setup/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs font-semibold text-indigo-700 hover:underline flex items-center gap-1 whitespace-nowrap"
+            className="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1 whitespace-nowrap"
           >
             <span>Open HTML/JS Setup Page</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -566,14 +564,14 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
         {/* Env Var Validation Feedback */}
         {startupCheck?.env?.checks && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             {(['TWILIO_ACCOUNT_SID', 'TWILIO_API_KEY_SID', 'TWILIO_API_KEY_SECRET'] as const).map((key) => {
               const state = startupCheck.env.checks[key];
               const isOk = state === 'ok';
               return (
-                <div key={key} className="p-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                <div key={key} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
                   <div className="font-mono text-[11px] font-bold text-slate-800">{key}</div>
-                  <div className={`text-[11px] font-semibold mt-0.5 ${isOk ? 'text-emerald-700' : startupCheck.mockMode ? 'text-amber-700' : 'text-rose-700'}`}>
+                  <div className={`text-[11px] font-semibold mt-0.5 ${isOk ? 'text-emerald-700' : startupCheck.mockMode ? 'text-amber-700' : 'text-red-700'}`}>
                     {isOk
                       ? 'Valid'
                       : state === 'wrong_prefix'
@@ -607,14 +605,14 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             </div>
           </div>
         ) : startupCheck?.error && !startupCheck?.mockMode ? (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-            <strong>Startup Check:</strong> {startupCheck.error} To test the full UI without Twilio credentials, set <code className="font-mono bg-rose-100 px-1 rounded">MOCK_MODE=true</code> in <code className="font-mono bg-rose-100 px-1 rounded">.env</code>.
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800">
+            <strong>Startup Check:</strong> {startupCheck.error} To test the full UI without Twilio credentials, set <code className="font-mono bg-red-100 px-1 rounded">MOCK_MODE=true</code> in <code className="font-mono bg-red-100 px-1 rounded">.env</code>.
           </div>
         ) : null}
       </div>
 
       {/* Section 1: Dedicated Number Provisioning Card */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm relative overflow-hidden">
+      <div className="mg-card p-5 sm:p-6 relative overflow-hidden">
         <div className="flex flex-col gap-5">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
@@ -657,10 +655,10 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                       type="button"
                       onClick={handleReleaseNumber}
                       disabled={releasingNumber}
-                      className="bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-rose-200 transition-colors"
+                      className="bg-red-50 hover:bg-red-100 text-red-700 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 border border-red-200 transition-colors"
                       title="Release ONLY the number named Munic Guard"
                     >
-                      <Trash2 className="w-4 h-4 text-rose-600" />
+                      <Trash2 className="w-4 h-4 text-red-600" />
                       <span>{releasingNumber ? 'Releasing...' : 'Release Number'}</span>
                     </button>
                   </div>
@@ -677,13 +675,13 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                       value={activeWebhookInput}
                       onChange={(e) => setActiveWebhookInput(e.target.value)}
                       placeholder="https://your-domain.com/api/telephony/voice/incoming"
-                      className="flex-1 min-w-[200px] bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-800"
+                      className="flex-1 min-w-[200px] bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-mono text-slate-800"
                     />
                     <button
                       type="button"
                       onClick={handleSaveWebhookUrl}
                       disabled={savingWebhook}
-                      className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs transition-colors"
+                      className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-4 py-2 rounded-xl text-xs transition-colors"
                     >
                       {savingWebhook ? 'Saving...' : 'Save Webhook'}
                     </button>
@@ -693,7 +691,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             ) : (
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-base font-black italic uppercase tracking-tight text-slate-800">
+                  <h3 className="text-base font-bold uppercase tracking-tight text-slate-900">
                     Provision Dedicated Virtual Number for Munic Guard
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
@@ -707,7 +705,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                     <select
                       value={selectedCountry}
                       onChange={(e) => setSelectedCountry(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-300 text-slate-800 font-semibold rounded-xl text-xs px-3 py-2.5"
+                      className="w-full bg-white border border-slate-200 text-slate-800 font-semibold rounded-xl text-xs px-3.5 py-2.5"
                     >
                       <option value="US">United States (+1) — Default Prototype</option>
                       <option value="IN">India (+91) — Optional (Regulatory Bundle)</option>
@@ -723,7 +721,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                       value={voiceWebhookInput}
                       onChange={(e) => setVoiceWebhookInput(e.target.value)}
                       placeholder="Leave empty or enter https://.../incoming"
-                      className="w-full bg-slate-50 border border-slate-300 text-slate-800 rounded-xl text-xs px-3 py-2.5 font-mono"
+                      className="w-full bg-white border border-slate-200 text-slate-800 rounded-xl text-xs px-3.5 py-2.5 font-mono"
                     />
                   </div>
                 </div>
@@ -733,7 +731,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                     type="button"
                     onClick={handleGetMunicGuardNumber}
                     disabled={searchingNumbers}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors"
+                    className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 transition-colors shadow-xs"
                   >
                     {searchingNumbers ? <RefreshCw className="w-4 h-4 animate-spin" /> : <PhoneIncoming className="w-4 h-4" />}
                     <span>{searchingNumbers ? 'Checking Twilio Account...' : 'Get Munic Guard Number'}</span>
@@ -746,15 +744,15 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
         {/* Step 2b: Existing other/trial numbers found on Twilio account */}
         {existingOtherNumbers.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-slate-200 space-y-3">
-            <h4 className="text-xs font-black italic uppercase tracking-tight text-slate-800">
+          <div className="mt-6 pt-5 border-t border-slate-100 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-tight text-slate-800">
               Existing Phone Number Found on Twilio Account (No Need to Buy a New One)
             </h4>
             <div className="grid grid-cols-1 gap-2.5">
               {existingOtherNumbers.map((num) => (
                 <div
                   key={num.sid}
-                  className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 flex items-center justify-between gap-3 flex-wrap"
+                  className="p-4 rounded-xl bg-amber-50/60 border border-amber-200 flex items-center justify-between gap-3 flex-wrap"
                 >
                   <div>
                     <div className="font-mono font-bold text-sm text-slate-900">{num.phoneNumber}</div>
@@ -766,7 +764,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                     type="button"
                     onClick={() => handleAdoptExistingNumber(num.sid, num.phoneNumber)}
                     disabled={adoptingSid === num.sid}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors"
+                    className="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors"
                   >
                     {adoptingSid === num.sid ? 'Assigning...' : 'Use this number for Munic Guard'}
                   </button>
@@ -778,9 +776,9 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
         {/* Step 2c: Selectable Available Numbers (limit 5) */}
         {showNumberPicker && (
-          <div className="mt-6 pt-5 border-t border-slate-200">
+          <div className="mt-6 pt-5 border-t border-slate-100">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="text-xs font-black italic uppercase tracking-tight text-slate-700">
+              <h4 className="text-xs font-bold uppercase tracking-tight text-slate-700">
                 Available Voice-Capable Local Numbers ({selectedCountry})
               </h4>
               <button
@@ -796,7 +794,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
               {availableNumbers.map((num) => (
                 <div
                   key={num.phoneNumber}
-                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-blue-300 flex items-center justify-between gap-3 transition-colors"
                 >
                   <div>
                     <div className="font-mono font-bold text-sm text-slate-900">
@@ -811,7 +809,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                     type="button"
                     onClick={() => requestPurchaseNumber(num.phoneNumber)}
                     disabled={Boolean(purchasingNumber)}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-colors shrink-0"
+                    className="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shrink-0"
                   >
                     {purchasingNumber === num.phoneNumber ? 'Buying...' : 'Buy this number'}
                   </button>
@@ -824,74 +822,74 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
       {/* Section 2: Key Telephony Analytics Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="mg-card p-4 hover:border-blue-300 transition-colors">
+          <div className="flex items-center justify-between text-slate-500 mb-1.5">
             <span className="text-[10px] font-mono font-bold uppercase">Total Inbound</span>
-            <PhoneIncoming className="w-4 h-4 text-indigo-600" />
+            <PhoneIncoming className="w-4 h-4 text-blue-700" />
           </div>
-          <div className="text-2xl font-black text-slate-900 font-mono">
+          <div className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
             {stats?.totalCalls ?? calls.length}
           </div>
-          <div className="text-[9px] text-slate-500 mt-1">All helpline calls</div>
+          <div className="text-[9.5px] text-slate-500 mt-1">All helpline calls</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="mg-card p-4 hover:border-emerald-300 transition-colors">
+          <div className="flex items-center justify-between text-slate-600 mb-1.5">
             <span className="text-[10px] font-mono font-bold uppercase">Answered</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700" />
           </div>
-          <div className="text-2xl font-black text-emerald-600 font-mono">
+          <div className="text-2xl font-bold text-emerald-700 font-mono tabular-nums">
             {stats?.answeredCalls ?? calls.filter(c => c.status === 'completed').length}
           </div>
-          <div className="text-[9px] text-emerald-600 mt-1">IVR completed</div>
+          <div className="text-[9.5px] text-emerald-700 mt-1">IVR completed</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="mg-card p-4 hover:border-amber-300 transition-colors">
+          <div className="flex items-center justify-between text-slate-600 mb-1.5">
             <span className="text-[10px] font-mono font-bold uppercase">Missed / Drops</span>
-            <PhoneOff className="w-4 h-4 text-amber-500" />
+            <PhoneOff className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-black text-amber-600 font-mono">
+          <div className="text-2xl font-bold text-amber-700 font-mono tabular-nums">
             {stats?.missedCalls ?? calls.filter(c => c.status !== 'completed').length}
           </div>
-          <div className="text-[9px] text-slate-500 mt-1">No input or hangup</div>
+          <div className="text-[9.5px] text-slate-500 mt-1">No input or hangup</div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center justify-between text-slate-400 mb-1">
+        <div className="mg-card p-4 hover:border-blue-300 transition-colors">
+          <div className="flex items-center justify-between text-slate-600 mb-1.5">
             <span className="text-[10px] font-mono font-bold uppercase">Complaints</span>
-            <Volume2 className="w-4 h-4 text-blue-600" />
+            <Volume2 className="w-4 h-4 text-blue-700" />
           </div>
-          <div className="text-2xl font-black text-blue-600 font-mono">
+          <div className="text-2xl font-bold text-blue-700 font-mono tabular-nums">
             {stats?.totalComplaints ?? complaints.length}
           </div>
-          <div className="text-[9px] text-slate-500 mt-1">Voice complaints filed</div>
+          <div className="text-[9.5px] text-slate-500 mt-1">Voice complaints filed</div>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 bg-rose-50 p-4 rounded-2xl border border-rose-200 shadow-sm">
-          <div className="flex items-center justify-between text-rose-600 mb-1">
+        <div className="col-span-2 sm:col-span-1 bg-red-50/80 p-4 rounded-2xl border border-red-200 shadow-xs hover:border-red-300 transition-colors">
+          <div className="flex items-center justify-between text-red-700 mb-1.5">
             <span className="text-[10px] font-mono font-bold uppercase">Emergency SOS</span>
-            <ShieldAlert className="w-4 h-4 text-rose-600 animate-pulse" />
+            <ShieldAlert className="w-4 h-4 text-red-600" />
           </div>
-          <div className="text-2xl font-black text-rose-600 font-mono">
+          <div className="text-2xl font-bold text-red-700 font-mono tabular-nums">
             {stats?.emergencyAlerts ?? emergencyCalls.length}
           </div>
-          <div className="text-[9px] text-rose-700 font-bold mt-1">Keypad Option 3 Alerts</div>
+          <div className="text-[9.5px] text-red-800 font-semibold mt-1">Keypad Option 3 Alerts</div>
         </div>
       </div>
 
       {/* Section 3: Prominent Emergency Alerts Section */}
       {emergencyCalls.length > 0 && (
-        <div className="bg-gradient-to-br from-rose-950 via-slate-900 to-rose-950 text-white rounded-3xl p-5 border border-rose-500/40 shadow-xl">
-          <div className="flex items-center justify-between mb-4">
+        <div className="bg-red-50/80 text-slate-900 rounded-2xl p-5 border border-red-200 shadow-xs">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
-              <h3 className="text-sm font-black italic uppercase tracking-tight text-rose-200 flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-400" />
+              <span className="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+              <h3 className="text-sm font-bold uppercase tracking-tight text-red-900 flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-red-600" />
                 <span>High-Priority Emergency Voice Alerts ({emergencyCalls.length})</span>
               </h3>
             </div>
-            <span className="text-[9px] font-mono text-rose-300 bg-rose-900/60 px-2 py-0.5 rounded-full border border-rose-700/50">
+            <span className="text-[9.5px] font-mono font-semibold text-red-800 bg-white px-2.5 py-0.5 rounded-lg border border-red-200">
               Immediate Action Required
             </span>
           </div>
@@ -900,22 +898,22 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             {emergencyCalls.slice(0, 3).map((alert) => (
               <div 
                 key={alert.id}
-                className="bg-rose-900/30 border border-rose-500/30 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-white border border-red-200/80 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-bold text-amber-300 text-sm">
+                    <span className="font-mono font-bold text-slate-900 text-sm tabular-nums">
                       Caller: {alert.fromNumber || 'Unlisted'}
                     </span>
-                    <span className="text-rose-400 text-xs">&bull;</span>
-                    <span className="text-xs text-rose-200">
+                    <span className="text-slate-400 text-xs">&bull;</span>
+                    <span className="text-xs text-slate-600 tabular-nums">
                       {new Date(alert.createdAt).toLocaleTimeString()} ({new Date(alert.createdAt).toLocaleDateString()})
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold">
+                    <span className="px-2 py-0.5 rounded-lg bg-red-600 text-white text-[9px] font-bold">
                       CRITICAL
                     </span>
                   </div>
-                  <p className="text-xs text-slate-200">
+                  <p className="text-xs text-slate-700">
                     {alert.transcript || 'Emergency message recorded. Urgent field team response recommended.'}
                   </p>
                   {alert.recordingUrl && (
@@ -930,7 +928,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                     onClick={() => {
                       if (onOpenHistory) onOpenHistory();
                     }}
-                    className="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-md shadow-rose-950 transition-all"
+                    className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-colors shadow-xs"
                   >
                     <span>View in Incident Records</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -940,7 +938,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             ))}
           </div>
 
-          <p className="text-[10px] text-rose-300/80 mt-3 italic">
+          <p className="text-[10.5px] text-red-800 mt-3">
             * Note: Callers pressing Option 3 receive an immediate voice prompt reminding them to also dial national emergency dispatch 112 if life is in imminent danger.
           </p>
         </div>
@@ -948,20 +946,20 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
       {/* Section 4: Interactive Test Call Simulator (Modal / Collapsible) */}
       {showSimulator && (
-        <div className="bg-slate-900 text-white rounded-3xl p-6 border border-indigo-500/40 shadow-2xl animate-in zoom-in-95 duration-200">
-          <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+        <div className="mg-card text-slate-900 p-6">
+          <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3.5">
             <div>
-              <h3 className="text-base font-black italic uppercase tracking-tight text-white flex items-center gap-2">
-                <Radio className="w-5 h-5 text-indigo-400 animate-pulse" />
+              <h3 className="text-base font-bold uppercase tracking-tight text-slate-900 flex items-center gap-2">
+                <Radio className="w-5 h-5 text-blue-700" />
                 <span>Munic Guard Helpline Test Simulator</span>
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 Simulate an incoming call without dialing from a mobile device. Tests keypad selection, voice note recording, and complaint logging.
               </p>
             </div>
             <button
               onClick={() => setShowSimulator(false)}
-              className="text-slate-400 hover:text-white font-bold text-lg"
+              className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-900 font-bold text-lg flex items-center justify-center transition-colors"
             >
               &times;
             </button>
@@ -969,26 +967,26 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
             <div>
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 font-semibold mb-1.5">
                 Caller Phone Number (Simulated)
               </label>
               <input
                 type="text"
                 value={simPhone}
                 onChange={(e) => setSimPhone(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-mono"
                 placeholder="+91 98401 12345"
               />
             </div>
 
             <div>
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 font-semibold mb-1.5">
                 IVR DTMF Keypad Selection
               </label>
               <select
                 value={simDigit}
                 onChange={(e) => setSimDigit(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-semibold"
               >
                 <option value="1">Press 1 – Municipal Complaint (Roads, Water, Lighting, Drainage)</option>
                 <option value="2">Press 2 – Public Safety Issue (Suspicious, Vandalism, Hazard)</option>
@@ -998,13 +996,13 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 font-semibold mb-1.5">
                 Grievance Category
               </label>
               <select
                 value={simCategory}
                 onChange={(e) => setSimCategory(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 font-semibold"
               >
                 <option value="Road/Pavement">Road/Pavement (Potholes, broken tarmac)</option>
                 <option value="Street Lamp">Street Lamp (Broken light pole, dark street)</option>
@@ -1016,27 +1014,27 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 font-semibold mb-1.5">
                 Location Landmark (Mentioned by Caller)
               </label>
               <input
                 type="text"
                 value={simLocation}
                 onChange={(e) => setSimLocation(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900"
                 placeholder="e.g. Gandhi Main Road Junction, Ward 12"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-slate-300 font-bold mb-1">
+              <label className="block text-slate-700 font-semibold mb-1.5">
                 Caller Voice Transcript / Description
               </label>
               <textarea
                 value={simDescription}
                 onChange={(e) => setSimDescription(e.target.value)}
                 rows={2}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-900 text-xs"
                 placeholder="Describe the complaint spoken into the phone..."
               />
             </div>
@@ -1046,7 +1044,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowSimulator(false)}
-              className="px-4 py-2 rounded-xl text-slate-400 hover:text-white font-bold"
+              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition-colors"
             >
               Cancel
             </button>
@@ -1054,7 +1052,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
               type="button"
               onClick={handleRunSimulator}
               disabled={simulating}
-              className="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl flex items-center gap-2 shadow-lg shadow-indigo-600/30 transition-all"
+              className="bg-blue-700 hover:bg-blue-800 text-white font-semibold px-6 py-2.5 rounded-xl flex items-center gap-2 transition-colors shadow-xs"
             >
               {simulating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4 fill-white" />}
               <span>{simulating ? 'Processing Call Workflow...' : 'Execute Test Call & Record'}</span>
@@ -1064,13 +1062,13 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
       )}
 
       {/* Section 5: Recent Call History & Audio Recordings Table */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mg-card overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base font-black italic uppercase tracking-tight text-slate-900">
+            <h3 className="text-base font-bold uppercase tracking-tight text-slate-900">
               Helpline Call Records ({filteredCalls.length})
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Live call logs received at the virtual Munic Guard telephone number.
             </p>
           </div>
@@ -1084,14 +1082,14 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search caller..."
-                className="pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white w-36 sm:w-44"
+                className="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:border-blue-700 focus:outline-none w-36 sm:w-44"
               />
             </div>
 
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 font-medium"
+              className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium focus:border-blue-700 focus:outline-none"
             >
               <option value="all">All Categories</option>
               <option value="Municipal Problem">Municipal Problem (Key 1)</option>
@@ -1103,7 +1101,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-slate-50 font-medium"
+              className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium focus:border-blue-700 focus:outline-none"
             >
               <option value="all">All Priorities</option>
               <option value="Normal">Normal</option>
@@ -1117,7 +1115,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-mono text-[10px] uppercase">
+              <tr className="bg-blue-50/70 border-b border-blue-100 text-blue-900 font-mono text-[10px] uppercase">
                 <th className="py-3 px-4">Date / Time</th>
                 <th className="py-3 px-4">Caller Number</th>
                 <th className="py-3 px-4">Category / Key</th>
@@ -1132,44 +1130,44 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-400">
                     <Phone className="w-8 h-8 mx-auto text-slate-300 mb-2 opacity-50" />
-                    <p className="font-medium">No call records matching filter</p>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="font-medium text-slate-600">No call records matching filter</p>
+                    <p className="text-[11px] text-slate-500 mt-1">
                       Click "Test IVR Call" above to simulate an incoming call, or dial the virtual number.
                     </p>
                   </td>
                 </tr>
               ) : (
                 filteredCalls.map((call) => (
-                  <tr key={call.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600">
+                  <tr key={call.id} className="hover:bg-blue-50/40 transition-colors">
+                    <td className="py-3 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600 tabular-nums">
                       <div>{new Date(call.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                      <div className="text-[10px] text-slate-400">{new Date(call.createdAt).toLocaleDateString()}</div>
+                      <div className="text-[10px] text-slate-500">{new Date(call.createdAt).toLocaleDateString()}</div>
                     </td>
 
-                    <td className="py-3 px-4 font-mono font-bold text-slate-900">
+                    <td className="py-3 px-4 font-mono font-bold text-slate-900 tabular-nums">
                       {call.fromNumber || 'Private Number'}
                     </td>
 
                     <td className="py-3 px-4">
-                      <div className="font-bold text-slate-800">{call.category}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="font-bold text-slate-900">{call.category}</div>
+                      <div className="text-[10px] text-slate-500 font-mono">
                         Keypad: {call.ivrDigits ? `Option ${call.ivrDigits}` : 'Direct'}
                       </div>
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
+                      <span className={`px-2 py-0.5 rounded-lg text-[9px] font-bold uppercase tracking-wider border ${
                         call.priority === 'CRITICAL'
-                          ? 'bg-rose-100 text-rose-800 border border-rose-300 animate-pulse'
+                          ? 'bg-red-50 text-red-700 border-red-200'
                           : call.priority === 'High'
-                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-slate-50 text-slate-700 border-slate-200'
                       }`}>
                         {call.priority}
                       </span>
                     </td>
 
-                    <td className="py-3 px-4 font-mono text-slate-600">
+                    <td className="py-3 px-4 font-mono text-slate-600 tabular-nums">
                       {call.duration ? `${call.duration}s` : '--'}
                     </td>
 
@@ -1182,17 +1180,17 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                           preload="none" 
                         />
                       ) : (
-                        <span className="text-slate-400 text-[10px] italic">No audio</span>
+                        <span className="text-slate-400 text-[10px]">No audio</span>
                       )}
                     </td>
 
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
                         call.status === 'completed'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           : call.status === 'in-progress'
-                          ? 'bg-blue-100 text-blue-800'
-                          : 'bg-slate-100 text-slate-600'
+                          ? 'bg-blue-50 text-blue-800 border-blue-200'
+                          : 'bg-slate-50 text-slate-600 border-slate-200'
                       }`}>
                         {call.status}
                       </span>
@@ -1206,13 +1204,13 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
       </div>
 
       {/* Section 6: Voice Complaints Synced Table */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+      <div className="mg-card p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-black italic uppercase tracking-tight text-slate-900">
+            <h3 className="text-base font-bold uppercase tracking-tight text-slate-900">
               Registered Telephony Complaints ({complaints.length})
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
               Complaints created from citizen voice recordings via the virtual hotline.
             </p>
           </div>
@@ -1221,7 +1219,7 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             onClick={() => {
               if (onOpenHistory) onOpenHistory();
             }}
-            className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
+            className="text-xs font-semibold text-blue-700 hover:text-blue-900 flex items-center gap-1"
           >
             <span>View All Complaints</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -1237,18 +1235,18 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
             complaints.slice(0, 5).map((comp) => (
               <div 
                 key={comp.id}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200 hover:border-blue-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors"
               >
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-mono font-bold text-[10px]">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-100 font-mono font-bold text-[10px]">
                       {comp.docketId}
                     </span>
                     <span className="font-bold text-slate-900 text-xs">
                       {comp.category}
                     </span>
                     <span className="text-slate-400 text-xs">&bull;</span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-slate-500 font-mono tabular-nums">
                       Caller: {comp.callerNumber}
                     </span>
                   </div>
@@ -1261,12 +1259,12 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className={`px-2.5 py-1 rounded-xl text-[10px] font-bold uppercase tracking-wider ${
+                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${
                     comp.urgencyLevel === 'CRITICAL'
-                      ? 'bg-rose-100 text-rose-800'
+                      ? 'bg-red-50 text-red-700 border-red-200'
                       : comp.urgencyLevel === 'High'
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-amber-50 text-amber-800 border-amber-200'
+                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   }`}>
                     {comp.urgencyLevel}
                   </span>
@@ -1279,41 +1277,41 @@ export const TelephonyDashboard: React.FC<TelephonyDashboardProps> = ({
 
       {/* Setup Guide Modal */}
       {showSetupGuide && (
-        <div className="fixed inset-0 z-[120] bg-slate-950/80 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b pb-3">
-              <h3 className="text-base font-black italic uppercase tracking-tight text-slate-900">
-                Telephony Setup & Webhook Guide
+        <div className="fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center">
+          <div className="mg-modal max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+              <h3 className="text-base font-bold uppercase tracking-tight text-slate-900">
+                Telephony Setup &amp; Webhook Guide
               </h3>
               <button
                 onClick={() => setShowSetupGuide(false)}
-                className="text-slate-400 hover:text-slate-600 font-bold text-xl"
+                className="w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-slate-800 font-bold text-lg flex items-center justify-center transition-colors"
               >
                 &times;
               </button>
             </div>
 
             <div className="text-xs text-slate-600 space-y-3 leading-relaxed">
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                <div className="font-bold text-slate-800 mb-1">Incoming Voice Webhook URL:</div>
-                <div className="font-mono bg-white p-2 rounded-lg border text-[11px] select-all break-all text-indigo-700">
+              <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
+                <div className="font-bold text-slate-800 mb-1.5">Incoming Voice Webhook URL:</div>
+                <div className="font-mono bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] select-all break-all text-blue-700">
                   {statusInfo?.voiceWebhookUrl || 'https://<your-domain>/api/telephony/voice/incoming'}
                 </div>
-                <p className="text-[10px] text-slate-500 mt-1">
+                <p className="text-[10px] text-slate-500 mt-1.5">
                   HTTP Method: <strong>POST</strong>. Point your carrier (Twilio, Exotel, Plivo) phone number voice webhook to this URL.
                 </p>
               </div>
 
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                <div className="font-bold text-slate-800 mb-1">Status Callback Webhook URL:</div>
-                <div className="font-mono bg-white p-2 rounded-lg border text-[11px] select-all break-all text-indigo-700">
+              <div className="bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
+                <div className="font-bold text-slate-800 mb-1.5">Status Callback Webhook URL:</div>
+                <div className="font-mono bg-white p-2.5 rounded-lg border border-slate-200 text-[11px] select-all break-all text-blue-700">
                   {statusInfo?.statusCallbackUrl || 'https://<your-domain>/api/telephony/voice/status'}
                 </div>
               </div>
 
               <div>
-                <h4 className="font-black italic uppercase tracking-tight text-slate-900 mb-1">Environment Variables in .env:</h4>
-                <pre className="bg-slate-900 text-slate-200 p-3 rounded-xl font-mono text-[10px] overflow-x-auto">
+                <h4 className="font-bold uppercase tracking-tight text-slate-900 mb-1.5">Environment Variables in .env:</h4>
+                <pre className="bg-slate-50 text-slate-800 border border-slate-200 p-3.5 rounded-xl font-mono text-[10px] overflow-x-auto">
 {`TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_API_KEY_SID=SKxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_API_KEY_SECRET=your_api_key_secret_here
@@ -1323,10 +1321,10 @@ PORT=3000`}
               </div>
 
               <div>
-                <h4 className="font-black italic uppercase tracking-tight text-slate-900 mb-1">Setup &amp; Live Testing Steps:</h4>
+                <h4 className="font-bold uppercase tracking-tight text-slate-900 mb-1.5">Setup &amp; Live Testing Steps:</h4>
                 <ol className="list-decimal pl-4 space-y-1 text-slate-600">
-                  <li>Copy <code className="font-mono bg-slate-100 px-1">.env.example</code> to <code className="font-mono bg-slate-100 px-1">.env</code> with <code className="font-mono bg-slate-100 px-1">MOCK_MODE=true</code> to test free.</li>
-                  <li>Switch <code className="font-mono bg-slate-100 px-1">MOCK_MODE=false</code> and add your Twilio Account SID (<code className="font-mono bg-slate-100 px-1">AC...</code>), API Key SID (<code className="font-mono bg-slate-100 px-1">SK...</code>), and Secret.</li>
+                  <li>Copy <code className="font-mono bg-slate-100 px-1 rounded">.env.example</code> to <code className="font-mono bg-slate-100 px-1 rounded">.env</code> with <code className="font-mono bg-slate-100 px-1 rounded">MOCK_MODE=true</code> to test free.</li>
+                  <li>Switch <code className="font-mono bg-slate-100 px-1 rounded">MOCK_MODE=false</code> and add your Twilio Account SID (<code className="font-mono bg-slate-100 px-1 rounded">AC...</code>), API Key SID (<code className="font-mono bg-slate-100 px-1 rounded">SK...</code>), and Secret.</li>
                   <li>Choose US (or IN with Regulatory Bundle) and click &ldquo;Get Munic Guard Number&rdquo;.</li>
                 </ol>
               </div>
@@ -1334,7 +1332,7 @@ PORT=3000`}
 
             <button
               onClick={() => setShowSetupGuide(false)}
-              className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider"
+              className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors shadow-xs"
             >
               Close Setup Guide
             </button>
@@ -1344,15 +1342,15 @@ PORT=3000`}
 
       {/* Custom In-App Confirmation Modal (safe inside iframes) */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-[130] bg-slate-950/75 backdrop-blur-sm p-4 flex items-center justify-center">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-slate-200">
-            <h3 className="text-base font-black italic uppercase tracking-tight text-slate-900">{confirmDialog.title}</h3>
+        <div className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm p-4 flex items-center justify-center">
+          <div className="mg-modal max-w-md w-full p-6 space-y-4">
+            <h3 className="text-base font-bold uppercase tracking-tight text-slate-900">{confirmDialog.title}</h3>
             <p className="text-xs text-slate-600 leading-relaxed">{confirmDialog.message}</p>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmDialog(null)}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
               >
                 Cancel
               </button>
@@ -1363,10 +1361,10 @@ PORT=3000`}
                   setConfirmDialog(null);
                   await action();
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold text-white ${
+                className={`px-4 py-2 rounded-xl text-xs font-semibold text-white transition-colors shadow-xs ${
                   confirmDialog.isDanger
-                    ? 'bg-rose-600 hover:bg-rose-700'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
+                    ? 'bg-red-600 hover:bg-red-700'
+                    : 'bg-blue-700 hover:bg-blue-800'
                 }`}
               >
                 {confirmDialog.confirmLabel}

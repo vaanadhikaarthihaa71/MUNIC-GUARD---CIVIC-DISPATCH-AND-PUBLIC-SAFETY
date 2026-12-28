@@ -9,6 +9,7 @@ import { LoginPage, UserSession } from './components/LoginPage';
 import { Report, AppTab } from './types';
 import { SAMPLE_CIVIC_REPORTS } from './sampleReports';
 import { RuralIVRModal } from './components/RuralIVRModal';
+import { BrandLockup } from './components/BrandLockup';
 
 const isAdminHash = (hash: string): boolean => {
   const normalized = hash.toLowerCase();
@@ -207,15 +208,13 @@ const App: React.FC = () => {
     return (
       <div
         onClick={() => setIsBooting(false)}
-        className="h-screen w-full bg-indigo-600 flex flex-col items-center justify-center p-12 text-center cursor-pointer select-none animate-out fade-out duration-500"
+        className="h-screen w-full bg-white flex flex-col cursor-pointer select-none"
       >
-        <div className="w-20 h-20 bg-white rounded-[2rem] flex items-center justify-center shadow-2xl mb-8 animate-bounce">
-          <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" strokeWidth="3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </div>
-        <h1 className="text-white text-3xl font-black tracking-tighter italic uppercase mb-1">Munic Guard</h1>
-        <p className="text-indigo-200 text-[10px] font-mono uppercase tracking-wider mb-4">Civic Grievance &amp; Public Safety Portal</p>
-        <div className="w-12 h-1 bg-white/20 rounded-full overflow-hidden">
-          <div className="h-full bg-white w-1/2 animate-[marquee_1s_linear_infinite]"></div>
+        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
+          <BrandLockup variant="stacked" size="lg" />
+          <div className="w-28 h-1 bg-blue-100 rounded-full overflow-hidden mt-7">
+            <div className="h-full bg-blue-700 w-1/2 animate-pulse rounded-full"></div>
+          </div>
         </div>
       </div>
     );

@@ -329,34 +329,31 @@ const SafetyPortal: React.FC = () => {
   };
 
   return (
-    <div className="h-full bg-slate-950 text-indigo-100 flex flex-col overflow-hidden relative">
-      {/* HUD Header */}
-      <div className="p-3 border-b border-indigo-500/20 bg-slate-900/90 backdrop-blur-md flex justify-between items-center z-50 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+    <div className="h-full bg-white text-slate-900 flex flex-col overflow-hidden relative">
+      {/* Header */}
+      <div className="p-3.5 border-b border-slate-200/80 bg-white flex justify-between items-center z-50 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center shrink-0 shadow-sm">
             <Shield className="text-white w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-black italic uppercase tracking-tight text-white truncate">Safety Portal</h2>
-            <div className="flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${isActive ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-              <span className="text-[9px] font-bold text-indigo-300/80 uppercase tracking-tight truncate">{diagnostic}</span>
-            </div>
+            <h2 className="text-sm font-bold tracking-tight text-slate-900 truncate">Safety Portal</h2>
+            <span className="text-[10px] font-medium text-blue-700 truncate block">{diagnostic}</span>
           </div>
         </div>
 
-        {/* Top Right GPS / Satellite Status */}
+        {/* Top Right GPS Status */}
         <div className="text-right shrink-0">
-          <div className="text-[9px] font-black text-indigo-400 uppercase tracking-widest">Satellite Status</div>
-          <div className="text-[10px] font-mono text-indigo-200/80">
+          <div className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">GPS Status</div>
+          <div className="text-[10px] font-mono font-semibold text-blue-800 tabular-nums">
             {location ? `${location.lat.toFixed(3)}N ${location.lng.toFixed(3)}E` : 'WAITING'}
           </div>
         </div>
       </div>
 
       {/* Main Viewport */}
-      <div 
-        className="flex-1 relative bg-black overflow-hidden cursor-pointer"
+      <div
+        className={`flex-1 relative overflow-hidden cursor-pointer ${isActive ? 'bg-slate-900' : 'bg-white'}`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -364,69 +361,73 @@ const SafetyPortal: React.FC = () => {
       >
 
         {!isActive ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-12 text-center z-30 bg-slate-950">
-            <div className="w-24 h-24 rounded-[2.5rem] bg-indigo-600 flex items-center justify-center shadow-[0_0_50px_rgba(79,70,229,0.3)] mb-10 border-4 border-white/10">
-               <Shield className="w-10 h-10 text-white" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6 py-8 text-center z-30 bg-slate-50/70">
+            <div className="w-16 h-16 rounded-2xl bg-blue-700 flex items-center justify-center mb-6 shadow-[0_6px_18px_-4px_rgba(29,78,216,0.3)]">
+              <Shield className="w-8 h-8 text-white" strokeWidth={2} />
             </div>
-            <h2 className="text-white text-2xl font-black italic tracking-tighter uppercase mb-3">Safety Portal</h2>
-            <p className="text-slate-400 text-[10px] font-bold mb-4 uppercase tracking-widest leading-loose">360° Surroundings Safety Assessment</p>
-            <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-2xl p-4 mb-12 max-w-xs">
-              <p className="text-[9px] text-indigo-300 font-bold uppercase tracking-widest leading-relaxed">
+            <h2 className="text-slate-900 text-2xl font-bold tracking-tight mb-1.5">
+              Safety <span className="text-blue-700">Portal</span>
+            </h2>
+            <p className="text-slate-600 text-xs font-medium mb-5">
+              360° Surroundings Safety Assessment
+            </p>
+            <div className="mg-card p-5 mb-7 max-w-xs">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Enable your camera, then rotate your device 360° or swipe across the screen to assess your surroundings.
               </p>
             </div>
-            <button 
+            <button
               onClick={(e) => {
                 e.stopPropagation();
                 startCamera();
-              }} 
-              className="w-full bg-white text-slate-950 font-black py-5 rounded-[1.5rem] text-[11px] uppercase tracking-widest shadow-2xl active:scale-95 transition-all"
+              }}
+              className="w-full max-w-xs bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-all shadow-sm"
             >
               Enable Camera
             </button>
           </div>
         ) : (
           <>
-            <video 
+            <video
               ref={(node) => {
                 videoRef.current = node;
                 if (node && streamRef.current) {
                   node.srcObject = streamRef.current;
                 }
-              }} 
-              autoPlay 
-              playsInline 
-              muted 
-              className={`w-full h-full object-cover transition-all duration-1000 ${isScanning ? 'grayscale-0' : 'grayscale brightness-75 contrast-125'}`} 
+              }}
+              autoPlay
+              playsInline
+              muted
+              className={`w-full h-full object-cover transition-all duration-1000 ${isScanning ? 'grayscale-0' : 'grayscale brightness-75 contrast-125'}`}
             />
             <canvas ref={canvasRef} className="hidden" />
 
             {/* HUD Overlays */}
             <div className="absolute inset-0 pointer-events-none">
-              {/* Corner Brackets */}
-              <div className="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-indigo-500/40"></div>
-              <div className="absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-indigo-500/40"></div>
-              <div className="absolute bottom-64 left-8 w-16 h-16 border-b-2 border-l-2 border-indigo-500/40"></div>
-              <div className="absolute bottom-64 right-8 w-16 h-16 border-b-2 border-r-2 border-indigo-500/40"></div>
+              {/* Corner Reticle Brackets */}
+              <div className="absolute top-6 left-6 w-12 h-12 border-t-2 border-l-2 border-blue-400/80"></div>
+              <div className="absolute top-6 right-6 w-12 h-12 border-t-2 border-r-2 border-blue-400/80"></div>
+              <div className="absolute bottom-40 left-6 w-12 h-12 border-b-2 border-l-2 border-blue-400/80"></div>
+              <div className="absolute bottom-40 right-6 w-12 h-12 border-b-2 border-r-2 border-blue-400/80"></div>
 
               {/* Scanning HUD */}
               {isScanning && (
-                <div className="absolute inset-0 flex items-center justify-center bg-indigo-950/20">
-                  <div className="relative w-64 h-64 flex items-center justify-center">
-                    <div className="absolute inset-0 border-2 border-dashed border-indigo-500/20 rounded-full animate-[spin_20s_linear_infinite]"></div>
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-900/30">
+                  <div className="relative w-60 h-60 flex items-center justify-center">
+                    <div className="absolute inset-0 border-2 border-dashed border-blue-300/60 rounded-full animate-[spin_20s_linear_infinite]"></div>
                     <svg className="w-full h-full -rotate-90">
-                      <circle cx="128" cy="128" r="100" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="8" />
-                      <circle 
-                        cx="128" cy="128" r="100" fill="none" stroke="#6366f1" strokeWidth="8" 
-                        strokeDasharray="628" strokeDashoffset={628 - (628 * scanProgress) / 100}
+                      <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="8" />
+                      <circle
+                        cx="120" cy="120" r="96" fill="none" stroke="#1d4ed8" strokeWidth="8"
+                        strokeDasharray="603" strokeDashoffset={603 - (603 * scanProgress) / 100}
                         className="transition-all duration-100 ease-linear"
                       />
                     </svg>
                     <div className="absolute flex flex-col items-center">
-                      <RefreshCw className="w-8 h-8 text-indigo-400 animate-spin mb-2" />
-                      <span className="text-white font-black text-xs uppercase tracking-widest">Rotate or Swipe</span>
-                      <span className="text-white/40 font-mono text-[10px] mt-1">360° Safety Assessment</span>
-                      <span className="text-indigo-400 font-mono text-[10px] mt-1 font-bold">{Math.floor(scanProgress)}%</span>
+                      <RefreshCw className="w-7 h-7 text-blue-300 animate-spin mb-2" />
+                      <span className="text-white font-bold text-xs uppercase tracking-wider">Rotate or Swipe</span>
+                      <span className="text-white/80 text-[10px] mt-1">360° Safety Assessment</span>
+                      <span className="text-blue-200 font-mono text-xs mt-1 font-bold tabular-nums">{Math.floor(scanProgress)}%</span>
                     </div>
                   </div>
                 </div>
@@ -434,46 +435,46 @@ const SafetyPortal: React.FC = () => {
 
               {/* Safety Status Overlay */}
               {(safetyStatus !== 'UNKNOWN' || isAnalyzing) && (
-                <div 
+                <div
                   className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className={`p-8 rounded-[2.5rem] border-2 backdrop-blur-xl flex flex-col items-center text-center min-w-[280px] shadow-2xl transition-all duration-500 ${
-                    isAnalyzing ? 'border-indigo-500/50 bg-indigo-950/40' :
-                    safetyStatus === 'DANGEROUS' ? 'border-rose-500 bg-rose-950/60 animate-pulse' : 
-                    'border-emerald-500 bg-emerald-950/60'
+                  <div className={`p-6 rounded-2xl border bg-white shadow-[0_20px_50px_-12px_rgba(15,23,42,0.28)] flex flex-col items-center text-center min-w-[270px] ${
+                    isAnalyzing ? 'border-blue-200' :
+                    safetyStatus === 'DANGEROUS' ? 'border-red-200' :
+                    'border-emerald-200'
                   }`}>
                     {isAnalyzing ? (
-                      <RefreshCw className="w-16 h-16 text-indigo-400 animate-spin mb-6" />
+                      <RefreshCw className="w-12 h-12 text-blue-700 animate-spin mb-4" />
                     ) : safetyStatus === 'DANGEROUS' ? (
-                      <AlertTriangle className="w-16 h-16 text-rose-500 mb-6" />
+                      <AlertTriangle className="w-12 h-12 text-red-600 mb-4" />
                     ) : (
-                      <CheckCircle className="w-16 h-16 text-emerald-500 mb-6" />
+                      <CheckCircle className="w-12 h-12 text-emerald-600 mb-4" />
                     )}
-                    
-                    <div className="text-2xl font-black italic tracking-tighter uppercase mb-2">
-                       {isAnalyzing ? 'Assessing...' : safetyStatus === 'DANGEROUS' ? 'Caution Advised' : 'Area Appears Clear'}
+
+                    <div className="text-xl font-bold tracking-tight text-slate-900 mb-2">
+                      {isAnalyzing ? 'Assessing...' : safetyStatus === 'DANGEROUS' ? 'Caution Advised' : 'Area Appears Clear'}
                     </div>
-                    
+
                     {recommendation && (
-                      <div className={`text-sm font-black uppercase px-4 py-2 rounded-full inline-block shadow-lg mb-4 ${
-                        recommendation.includes('MOVE') ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white'
+                      <div className={`text-xs font-bold uppercase px-3 py-1.5 rounded-lg inline-block mb-3 ${
+                        recommendation.includes('MOVE') ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
                       }`}>
                         {recommendation}
                       </div>
                     )}
-                    
+
                     {safetyScore !== null && (
-                      <div className="text-xs font-bold text-white/80">Safety Score: {safetyScore}/100</div>
+                      <div className="text-xs font-semibold text-slate-700 tabular-nums">Safety Score: {safetyScore}/100</div>
                     )}
-                    
+
                     {!isAnalyzing && (
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setSafetyStatus('UNKNOWN');
                         }}
-                        className="mt-6 text-[10px] font-black uppercase tracking-widest text-white/40 hover:text-white transition-colors"
+                        className="mt-5 px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all"
                       >
                         Close Result
                       </button>
@@ -484,56 +485,56 @@ const SafetyPortal: React.FC = () => {
 
               {/* Center Reticle */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <div className="w-20 h-20 border border-white/10 rounded-full flex items-center justify-center">
-                  <div className="w-2 h-2 bg-indigo-500 rounded-full shadow-[0_0_10px_rgba(99,102,241,0.8)]"></div>
+                <div className="w-16 h-16 border border-white/40 rounded-full flex items-center justify-center">
+                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                 </div>
-                <div className="absolute w-64 h-[1px] bg-white/5"></div>
-                <div className="absolute h-64 w-[1px] bg-white/5"></div>
+                <div className="absolute w-52 h-[1px] bg-white/25"></div>
+                <div className="absolute h-52 w-[1px] bg-white/25"></div>
               </div>
 
               {/* Captured Frames Strip */}
               {capturedFrames.length > 0 && (
-                <div 
-                  className="absolute top-40 left-0 right-0 px-8 z-40 flex gap-3 overflow-x-auto no-scrollbar py-3 bg-black/40 backdrop-blur-md border-y border-white/5 pointer-events-auto"
+                <div
+                  className="absolute top-20 left-0 right-0 px-4 z-40 flex gap-2.5 overflow-x-auto no-scrollbar py-2 bg-slate-900/60 border-y border-white/20 pointer-events-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {capturedFrames.map((frame, i) => (
-                    <div key={i} className="w-16 h-16 rounded-xl border border-white/20 overflow-hidden shrink-0 animate-in zoom-in duration-300 shadow-xl">
-                      <img src={`data:image/jpeg;base64,${frame}`} className="w-full h-full object-cover" />
+                    <div key={i} className="w-14 h-14 rounded-xl border border-white/50 overflow-hidden shrink-0">
+                      <img src={`data:image/jpeg;base64,${frame}`} alt={`Captured frame ${i + 1}`} className="w-full h-full object-cover" />
                     </div>
                   ))}
                 </div>
               )}
-              
+
               {/* Control Panel */}
-              <div 
-                className="absolute bottom-64 left-0 right-0 px-8 z-40 flex flex-col gap-4 pointer-events-auto"
+              <div
+                className="absolute bottom-6 left-0 right-0 px-4 z-40 flex flex-col gap-2 pointer-events-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 {isScanning ? (
-                  <div className="w-full py-6 bg-indigo-900/50 border border-indigo-500/50 text-indigo-200 rounded-3xl font-black uppercase tracking-[0.3em] text-[11px] flex items-center justify-center gap-4 backdrop-blur-md">
-                    <RefreshCw className="w-5 h-5 animate-spin" />
-                    Assessing Surroundings...
+                  <div className="w-full py-3 bg-blue-900/90 border border-blue-400/60 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2.5">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Assessing Surroundings...</span>
                   </div>
                 ) : (
-                  <button 
+                  <button
                     onClick={(e) => {
                       e.stopPropagation();
                       startSafetyAudit();
                     }}
                     disabled={isAnalyzing}
-                    className="w-full py-6 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-3xl font-black uppercase tracking-[0.3em] text-[11px] flex items-center justify-center gap-4 shadow-2xl shadow-indigo-600/20 transition-all active:scale-95"
+                    className="w-full py-3 bg-blue-700 hover:bg-blue-800 disabled:opacity-50 text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-sm"
                   >
-                    <Camera className="w-5 h-5" />
-                    Start Safety Assessment
+                    <Camera className="w-4 h-4" />
+                    <span>Start Safety Assessment</span>
                   </button>
                 )}
-                <button 
+                <button
                   onClick={(e) => {
                     e.stopPropagation();
                     stopCamera();
                   }}
-                  className="w-full py-2 text-indigo-400/60 text-[10px] font-black uppercase tracking-[0.2em] hover:text-indigo-300 transition-colors"
+                  className="w-full py-2.5 bg-white/95 hover:bg-white text-slate-800 border border-slate-200 rounded-xl text-xs font-semibold transition-all shadow-sm"
                 >
                   Stop Camera
                 </button>
@@ -544,38 +545,29 @@ const SafetyPortal: React.FC = () => {
       </div>
 
       {/* Safety Monitoring */}
-      <div className={`bg-slate-900 border-t border-indigo-500/20 flex flex-col z-50 pb-20 transition-all duration-300 ${isLogsExpanded ? 'h-80' : 'h-32'}`}>
-        <div 
-          className="px-4 py-2 border-b border-indigo-500/10 flex items-center justify-between bg-slate-950/50 cursor-pointer"
+      <div className={`bg-white border-t border-slate-200 flex flex-col z-50 transition-all duration-300 shrink-0 ${isLogsExpanded ? 'h-64' : 'h-28'}`}>
+        <div
+          className="px-4 py-2 border-b border-slate-200 flex items-center justify-between bg-blue-50/70 cursor-pointer"
           onClick={() => setIsLogsExpanded(!isLogsExpanded)}
         >
           <div className="flex items-center gap-2">
-            <Info className="w-3 h-3 text-indigo-400" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-indigo-300">Safety Monitoring</span>
+            <Info className="w-3.5 h-3.5 text-blue-700" />
+            <span className="text-[11px] font-semibold text-blue-900">Safety Monitoring</span>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="flex gap-1">
-              <div className="w-1 h-1 rounded-full bg-indigo-500 animate-pulse"></div>
-              <div className="w-1 h-1 rounded-full bg-indigo-500 animate-pulse delay-75"></div>
-              <div className="w-1 h-1 rounded-full bg-indigo-500 animate-pulse delay-150"></div>
-            </div>
-            <div className={`text-[8px] font-bold uppercase transition-transform ${isLogsExpanded ? 'rotate-180' : ''}`}>▼</div>
-          </div>
+          <span className={`text-[10px] text-blue-700 transition-transform ${isLogsExpanded ? 'rotate-180' : ''}`}>▼</span>
         </div>
-        <div className="flex-1 overflow-y-auto p-4 font-mono text-[11px] space-y-3 no-scrollbar">
+        <div className="flex-1 overflow-y-auto p-3 font-mono text-[11px] space-y-2 no-scrollbar bg-white">
           {logs.length === 0 && (
-            <div className="text-indigo-500/30 italic">Waiting for assessment updates...</div>
+            <div className="text-slate-400">Waiting for assessment updates...</div>
           )}
           {logs.map(log => (
-            <div key={log.id} className="flex gap-4 animate-in slide-in-from-left-2 duration-300">
-              <span className="text-indigo-500/50 shrink-0">[{log.time}]</span>
+            <div key={log.id} className="flex gap-3">
+              <span className="text-slate-400 shrink-0 tabular-nums">[{log.time}]</span>
               <span className={`leading-relaxed
-                ${log.type === 'alert' ? 'text-rose-400 font-bold' : 
-                  log.type === 'guidance' ? 'text-emerald-400' : 
-                  log.type === 'warn' ? 'text-amber-400' : 'text-indigo-200/70'}
+                ${log.type === 'alert' ? 'text-red-700 font-semibold' :
+                  log.type === 'guidance' ? 'text-emerald-700 font-medium' :
+                  log.type === 'warn' ? 'text-amber-700 font-medium' : 'text-slate-700'}
               `}>
-                {log.type === 'alert' && '⚠️ '}
-                {log.type === 'guidance' && '✅ '}
                 {log.message}
               </span>
             </div>

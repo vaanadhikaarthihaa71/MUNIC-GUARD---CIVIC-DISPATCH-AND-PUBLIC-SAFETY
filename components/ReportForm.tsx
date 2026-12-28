@@ -13,7 +13,7 @@ import {
   DuplicateComplaintError,
   VerificationRequestError
 } from '../services/geminiService';
-import { Upload, Camera, Sparkles, MapPin, AlertTriangle, ShieldCheck, ArrowRight, Building2, CheckCircle, RefreshCw, Mail, FileText, Copy, ExternalLink, X, GitCommit, Zap, Split, Layers, Columns, Phone, PhoneCall, Radio, Users, BookmarkCheck, Loader2 } from 'lucide-react';
+import { Upload, Camera, Video, Sparkles, MapPin, AlertTriangle, ShieldCheck, ArrowRight, Building2, CheckCircle, RefreshCw, Mail, FileText, Copy, ExternalLink, X, GitCommit, Zap, Split, Layers, Columns, Phone, PhoneCall, Radio, Users, BookmarkCheck, Loader2 } from 'lucide-react';
 import { generateDepartmentMail, PreparedMail } from '../services/emailService';
 import { JurisdictionFlowchart, resolveJurisdiction } from './JurisdictionFlowchart';
 import { UserSession } from './LoginPage';
@@ -40,27 +40,27 @@ interface ReportFormProps {
 }
 
 const INFRA_CATEGORIES = [
-  { id: Category.ROAD, icon: '🛣️', color: 'bg-slate-500 shadow-slate-100', dept: 'PWD / Municipal Engg', label: 'Potholes / damaged roads' },
-  { id: Category.SEWAGE, icon: '🌊', color: 'bg-teal-400 shadow-teal-100', dept: 'Municipal Sewerage / Local Body', label: 'Sewage overflow' },
-  { id: Category.LAMP, icon: '💡', color: 'bg-amber-400 shadow-amber-100', dept: 'Electricity / Panchayat', label: 'Streetlight not working' },
-  { id: Category.WATER_TANK, icon: '🚰', color: 'bg-sky-400 shadow-sky-100', dept: 'TWAD Water Works', label: 'Water Tank' },
-  { id: Category.OTHER, icon: '🛠️', color: 'bg-indigo-400 shadow-indigo-100', dept: 'Municipal Office', label: 'Other Concern' },
+  { id: Category.ROAD, image: '/assets/categories/road.png?v=2', color: 'bg-slate-500 shadow-slate-100', dept: 'PWD / Municipal Engg', label: 'Potholes / damaged roads' },
+  { id: Category.SEWAGE, image: '/assets/categories/sewage.png?v=2', color: 'bg-teal-400 shadow-teal-100', dept: 'Municipal Sewerage / Local Body', label: 'Sewage overflow' },
+  { id: Category.LAMP, image: '/assets/categories/street-lamp.png?v=2', color: 'bg-amber-400 shadow-amber-100', dept: 'Electricity / Panchayat', label: 'Streetlight not working' },
+  { id: Category.WATER_TANK, image: '/assets/categories/water-tank.png?v=2', color: 'bg-sky-400 shadow-sky-100', dept: 'TWAD Water Works', label: 'Water Tank' },
+  { id: Category.OTHER, image: '/assets/categories/other-concern.png?v=2', color: 'bg-blue-700', dept: 'Municipal Office', label: 'Other Concern' },
   { 
     id: 'MULTI_UPLOAD' as any, 
     isMultiIssue: true, 
-    icon: '📸⚡', 
-    color: 'bg-gradient-to-br from-indigo-600 via-purple-600 to-teal-500 shadow-indigo-200', 
+    image: '/assets/categories/dual-issue.png?v=2', 
+    color: 'bg-blue-800', 
     dept: 'Dual Authority Split Dispatch', 
     label: 'Upload File (Dual-Issue: e.g. Road & Sewage)' 
   },
 ];
 
 const SECURITY_CATEGORIES = [
-  { id: Category.VIOLENCE, icon: '⚔️', color: 'bg-rose-600 shadow-rose-100', dept: 'Police Control' },
-  { id: Category.THEFT, icon: '🕵️', color: 'bg-slate-800 shadow-slate-200', dept: 'Police Dispatch' },
-  { id: Category.VANDALISM, icon: '🚨', color: 'bg-orange-500 shadow-orange-100', dept: 'Law Enforcement' },
-  { id: Category.SUSPICIOUS, icon: '👁️', color: 'bg-indigo-600 shadow-indigo-100', dept: 'Public Safety Monitoring' },
-  { id: Category.OTHER, icon: '🛠️', color: 'bg-slate-400 shadow-slate-100', dept: 'Police Bureau' },
+  { id: Category.VIOLENCE, image: '/assets/categories/safety-violence.png', color: 'bg-rose-600 shadow-rose-100', dept: 'Police Control' },
+  { id: Category.THEFT, image: '/assets/categories/safety-theft.png', color: 'bg-slate-800 shadow-slate-200', dept: 'Police Dispatch' },
+  { id: Category.VANDALISM, image: '/assets/categories/safety-vandalism.png', color: 'bg-orange-500 shadow-orange-100', dept: 'Law Enforcement' },
+  { id: Category.SUSPICIOUS, image: '/assets/categories/safety-suspicious.png', color: 'bg-blue-700', dept: 'Public Safety Monitoring' },
+  { id: Category.OTHER, image: '/assets/categories/safety-other.png', color: 'bg-slate-400 shadow-slate-100', dept: 'Police Bureau' },
 ];
 
 const ReportForm: React.FC<ReportFormProps> = ({
@@ -590,22 +590,22 @@ const ReportForm: React.FC<ReportFormProps> = ({
 
   if (isScanning360) {
     return (
-      <div className="fixed inset-0 z-[100] bg-black flex flex-col p-6">
+      <div className="fixed inset-0 z-[100] bg-slate-950 flex flex-col p-6">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-white font-black italic uppercase tracking-wider text-xs bg-rose-600 px-3 py-1 rounded-full">360° Photo Capture</h2>
-          <button onClick={stopScan} className="text-white/50 text-[10px] font-black uppercase">Close</button>
+          <h2 className="text-white font-semibold tracking-wide text-xs bg-blue-700 px-3 py-1.5 rounded-lg">360° Photo Capture</h2>
+          <button onClick={stopScan} className="text-white/80 hover:text-white text-xs font-semibold">Close</button>
         </div>
-        <div className="relative flex-1 bg-slate-900 rounded-[2rem] overflow-hidden border-2 border-rose-500/30">
+        <div className="relative flex-1 bg-slate-900 rounded-2xl overflow-hidden border border-blue-500/40">
           <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
           <div className="scan-line"></div>
         </div>
         <div className="py-8 flex flex-col items-center gap-6">
           <button onClick={captureFrame} className="w-20 h-20 rounded-full border-4 border-white flex items-center justify-center active:scale-95">
-            <div className="w-16 h-16 bg-rose-600 rounded-full shadow-lg"></div>
+            <div className="w-16 h-16 bg-blue-700 rounded-full"></div>
           </button>
-          <p className="text-white/40 text-[9px] font-bold uppercase tracking-widest">Captured: {images.length} / 4</p>
+          <p className="text-white/70 text-[10px] font-semibold uppercase tracking-widest tabular-nums">Captured: {images.length} / 4</p>
           {images.length >= 4 && (
-            <button onClick={stopScan} className="w-full bg-rose-600 text-white font-black py-4 rounded-xl shadow-xl">Finalize</button>
+            <button onClick={stopScan} className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 rounded-xl text-sm shadow-sm">Finalize</button>
           )}
         </div>
         <canvas ref={canvasRef} className="hidden" />
@@ -614,12 +614,12 @@ const ReportForm: React.FC<ReportFormProps> = ({
   }
 
   return (
-    <div className="animate-in fade-in duration-500 pb-24">
+    <div className="pb-16">
       
       {/* Image Category Validation Notice (calm, human, non-accusatory) */}
       {validationNotice && (
-        <div role="alert" className="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200 mb-6 space-y-5">
-          <div className="space-y-2">
+        <div role="alert" className="mg-card p-6 mb-6 space-y-5">
+          <div className="space-y-1.5">
             <h3 className="text-slate-900 font-bold text-lg tracking-tight leading-snug">
               {validationNotice.title}
             </h3>
@@ -636,7 +636,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                 setVideo(null);
                 setStep(2);
               }}
-              className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors"
+              className="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-sm"
             >
               Upload Another Image
             </button>
@@ -646,7 +646,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                 resetVerificationState();
                 setStep(1);
               }}
-              className="sm:w-auto px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+              className="sm:w-auto px-4 py-2.5 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-slate-700 font-semibold rounded-xl text-sm transition-all"
             >
               Change Category
             </button>
@@ -656,8 +656,8 @@ const ReportForm: React.FC<ReportFormProps> = ({
 
       {/* Duplicate Complaint Notice (blocks duplicate creation, offers Follow Issue) */}
       {duplicateFound && (
-        <div role="alert" className="bg-white p-6 sm:p-7 rounded-3xl shadow-sm border border-slate-200 mb-6 space-y-5">
-          <div className="space-y-2">
+        <div role="alert" className="mg-card p-6 mb-6 space-y-5">
+          <div className="space-y-1.5">
             <h3 className="text-slate-900 font-bold text-lg tracking-tight leading-snug">
               Similar Complaint Already Reported
             </h3>
@@ -666,7 +666,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
             </p>
           </div>
 
-          <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 flex gap-4 items-start">
+          <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-4 flex gap-3.5 items-start">
             {duplicateFound.image ? (
               <img
                 src={duplicateFound.image}
@@ -674,27 +674,27 @@ const ReportForm: React.FC<ReportFormProps> = ({
                 className="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0"
               />
             ) : (
-              <div className="w-20 h-20 rounded-xl bg-slate-200 flex items-center justify-center text-slate-500 text-xs shrink-0">
+              <div className="w-20 h-20 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500 text-xs shrink-0">
                 No photo
               </div>
             )}
-            <div className="min-w-0 space-y-1.5 text-sm">
+            <div className="min-w-0 space-y-1 text-sm">
               <div className="font-mono text-xs text-slate-500">
                 Ref: <span className="font-semibold text-slate-900">{duplicateFound.id}</span>
               </div>
               <div className="font-semibold text-slate-900 leading-snug">
                 {duplicateFound.category}
               </div>
-              <div className="text-slate-600 text-xs">
+              <div className="text-slate-600 text-xs tabular-nums">
                 Distance: <span className="font-semibold text-slate-900">{Math.round(duplicateFound.distanceMeters)} m away</span>
               </div>
               {duplicateFound.department && (
-                <div className="text-slate-500 text-xs truncate">
+                <div className="text-slate-600 text-xs truncate">
                   {duplicateFound.department}
                 </div>
               )}
               {followState.count > 0 && (
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-700 pt-0.5">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 pt-0.5 tabular-nums">
                   <Users className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {followState.count} {followState.count === 1 ? 'citizen following' : 'citizens following'}
@@ -705,15 +705,15 @@ const ReportForm: React.FC<ReportFormProps> = ({
           </div>
 
           {followState.error && (
-            <div className="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+            <div className="text-xs font-medium text-red-800 bg-red-50 border border-red-200/80 rounded-xl px-4 py-3">
               {followState.error}
             </div>
           )}
 
           {followState.done ? (
-            <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div className="bg-emerald-50 border border-emerald-200/80 rounded-xl p-4 space-y-3">
               <div className="flex items-start gap-2.5 text-emerald-900 text-sm">
-                <BookmarkCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <BookmarkCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
                   {followState.alreadyFollowing
                     ? "You're already linked to this complaint. Updates are available in your Records."
@@ -728,7 +728,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                       resetVerificationState();
                       onViewRecords();
                     }}
-                    className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-colors"
+                    className="flex-1 bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-sm"
                   >
                     View My Records
                   </button>
@@ -743,7 +743,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                     setIsMultiIssueMode(false);
                     setStep(1);
                   }}
-                  className="sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                  className="sm:w-auto px-4 py-2.5 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-slate-700 font-semibold rounded-xl text-sm transition-all"
                 >
                   Report a Different Issue
                 </button>
@@ -755,7 +755,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                 type="button"
                 disabled={followState.loading}
                 onClick={handleFollowDuplicate}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-3 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow-sm"
+                className="w-full bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition-all shadow-sm flex items-center justify-center gap-2"
               >
                 {followState.loading ? (
                   <>
@@ -779,7 +779,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                     setVideo(null);
                     setStep(2);
                   }}
-                  className="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-slate-700 font-semibold rounded-xl text-sm transition-all"
                 >
                   Upload Another Image
                 </button>
@@ -793,7 +793,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                     setIsMultiIssueMode(false);
                     setStep(1);
                   }}
-                  className="flex-1 px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-slate-700 font-semibold rounded-xl text-sm transition-all"
                 >
                   Report a Different Issue
                 </button>
@@ -805,50 +805,51 @@ const ReportForm: React.FC<ReportFormProps> = ({
 
       {/* Main Dispatch Center Interface */}
       {!validationNotice && !duplicateFound && (
-        <div className="space-y-6">
-          <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900">Dispatch Center</h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Select a category, attach clear photo evidence, and lock the location to submit your report.
-            </p>
+        <div className="space-y-4">
+          <div className="flex items-stretch gap-3">
+            <span className="w-[5px] rounded-full bg-blue-700 shrink-0" aria-hidden="true"></span>
+            <div className="min-w-0 py-0.5">
+              <h2 className="text-[26px] font-bold leading-tight tracking-tight text-blue-900">Dispatch Center</h2>
+              <p className="text-[13px] font-normal text-slate-600 mt-0.5">Choose what needs attention</p>
+            </div>
           </div>
 
           {/* DIVISION SELECTOR: CITY REPAIR & PUBLIC SAFETY */}
-          <div className="flex p-1.5 bg-slate-200/70 rounded-2xl gap-1.5">
-            <button 
+          <div className="flex p-1.5 bg-slate-100/90 border border-slate-200/80 rounded-2xl gap-1.5">
+            <button
               type="button"
-              onClick={() => { 
-                setMode(ReportMode.INFRASTRUCTURE); 
-                setCategory(null); 
+              onClick={() => {
+                setMode(ReportMode.INFRASTRUCTURE);
+                setCategory(null);
                 setIsMultiIssueMode(false);
                 resetVerificationState();
-                setStep(1); 
-              }} 
-              className={`flex-1 py-3 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
-                mode === ReportMode.INFRASTRUCTURE 
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30' 
-                  : 'text-slate-600 hover:text-slate-900 bg-white/50'
+                setStep(1);
+              }}
+              className={`flex-1 py-2.5 px-3 rounded-xl text-[13px] font-semibold tracking-tight transition-all flex items-center justify-center ${
+                mode === ReportMode.INFRASTRUCTURE
+                  ? 'bg-blue-700 text-white shadow-sm'
+                  : 'text-slate-700 hover:text-blue-700'
               }`}
             >
-              <span>🛣️ City Repair</span>
+              <span>City Repair</span>
             </button>
 
-            <button 
+            <button
               type="button"
-              onClick={() => { 
-                setMode(ReportMode.SECURITY); 
-                setCategory(null); 
+              onClick={() => {
+                setMode(ReportMode.SECURITY);
+                setCategory(null);
                 setIsMultiIssueMode(false);
                 resetVerificationState();
-                setStep(1); 
-              }} 
-              className={`flex-1 py-3 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
-                mode === ReportMode.SECURITY 
-                  ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30' 
-                  : 'text-slate-600 hover:text-slate-900 bg-white/50'
+                setStep(1);
+              }}
+              className={`flex-1 py-2.5 px-3 rounded-xl text-[13px] font-semibold tracking-tight transition-all flex items-center justify-center ${
+                mode === ReportMode.SECURITY
+                  ? 'bg-blue-700 text-white shadow-sm'
+                  : 'text-slate-700 hover:text-blue-700'
               }`}
             >
-              <span>🛡️ Public Safety</span>
+              <span>Public Safety</span>
             </button>
           </div>
 
@@ -856,53 +857,57 @@ const ReportForm: React.FC<ReportFormProps> = ({
           {/* STEP 1: CATEGORY PICKER */}
           {/* ========================================================================= */}
           {step === 1 && (
-            <div className="space-y-4 animate-in fade-in duration-300">
-              <div className="flex justify-between items-center px-1">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Select {mode === ReportMode.INFRASTRUCTURE ? 'Civic Category' : 'Security Alert Category'}
-                </span>
-                <span className="text-[9px] font-mono text-indigo-600 font-bold">Step 1 of 3</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
+            <div>
+              <div className="grid grid-cols-2 gap-3.5">
                 {categories.map(cat => {
                   const isMulti = (cat as any).isMultiIssue;
                   return (
-                    <button 
-                      key={cat.id} 
+                    <button
+                      key={cat.id}
                       onClick={() => {
                         if (isMulti) {
                           setIsMultiIssueMode(true);
-                          setCategory(Category.OTHER); 
+                          setCategory(Category.OTHER);
                           setStep(2);
                         } else {
                           setIsMultiIssueMode(false);
-                          setCategory(cat.id); 
+                          setCategory(cat.id);
                           setStep(2);
                         }
-                      }} 
-                      className={`p-6 rounded-[2rem] border-2 text-left transition-all active:scale-95 relative overflow-hidden group ${
+                      }}
+                      className={`p-4 sm:p-5 rounded-2xl border text-left transition-all duration-200 relative overflow-hidden group shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_14px_-4px_rgba(15,23,42,0.05)] ${
                         isMulti
                           ? (isMultiIssueMode
-                              ? 'border-indigo-500 bg-gradient-to-br from-indigo-50 via-purple-50 to-teal-50 shadow-md ring-2 ring-indigo-400/50'
-                              : 'border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50/40 to-teal-50/30 hover:border-indigo-400 shadow-sm')
+                              ? 'border-blue-600 bg-blue-50/80 shadow-[0_6px_18px_-6px_rgba(29,78,216,0.2)]'
+                              : 'border-blue-200 bg-white hover:border-blue-400 hover:shadow-[0_6px_20px_-6px_rgba(29,78,216,0.14)]')
                           : (category === cat.id && !isMultiIssueMode
-                              ? 'border-indigo-600 bg-indigo-50 shadow-md' 
-                              : 'border-slate-100 bg-white hover:border-slate-200 shadow-sm')
+                              ? 'border-blue-600 bg-blue-50/80 shadow-[0_6px_18px_-6px_rgba(29,78,216,0.2)]'
+                              : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-[0_6px_20px_-6px_rgba(29,78,216,0.12)]')
                       }`}
                     >
                       {isMulti && (
-                        <span className="absolute top-3 right-3 text-[7px] font-black uppercase font-mono px-2 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-teal-600 text-white shadow-sm tracking-wider">
+                        <span className="absolute top-2.5 right-2.5 text-[8px] font-semibold uppercase px-2 py-0.5 rounded-lg bg-blue-700 text-white tracking-wide">
                           Dual Issue
                         </span>
                       )}
-                      <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mb-3 ${cat.color} text-white`}>
-                        {cat.icon}
-                      </div>
-                      <div className="font-black text-slate-800 text-[10px] uppercase tracking-widest leading-tight">
+                      {(cat as any).image ? (
+                        <div className="w-16 h-16 flex items-center justify-center mb-3">
+                          <img
+                            src={(cat as any).image}
+                            alt={isMulti ? 'Upload File (Dual-Issue)' : cat.id}
+                            className="w-16 h-16 object-contain mix-blend-multiply"
+                            draggable={false}
+                          />
+                        </div>
+                      ) : (
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-3 ${cat.color} text-white`}>
+                          {(cat as any).icon}
+                        </div>
+                      )}
+                      <div className="font-bold text-slate-900 text-[11px] uppercase tracking-wide leading-tight">
                         {isMulti ? "Upload File (Dual-Issue)" : cat.id}
                       </div>
-                      <div className="text-[7.5px] font-mono text-slate-400 mt-1 font-bold">
+                      <div className="text-[10px] text-slate-500 mt-1 font-medium">
                         {isMulti ? "e.g. Road Repair & Sewage" : cat.dept}
                       </div>
                     </button>
@@ -916,17 +921,21 @@ const ReportForm: React.FC<ReportFormProps> = ({
           {/* SUBDIVISIONS 1 & 2: STEP 2 - PROOF COLLECTION */}
           {/* ========================================================================= */}
           {mode !== ReportMode.AUTO_DETECT && step === 2 && (
-            <div className="space-y-6 animate-in slide-in-from-right-4">
-              <div className="flex items-center gap-4">
-                <button onClick={() => setStep(1)} className="p-3 bg-white border border-slate-200 rounded-xl active:scale-90 transition-all">
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-9 h-9 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 rounded-xl flex items-center justify-center text-slate-700 font-semibold transition-all shrink-0 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                >
                   ←
                 </button>
                 <div>
                   <h3 className="text-lg font-bold tracking-tight text-slate-900">
                     {isMultiIssueMode ? "Dual-Issue Proof Collection" : "Proof Collection"}
                   </h3>
-                  <p className="text-xs font-medium text-indigo-600 mt-0.5">
-                    {isMultiIssueMode 
+                  <p className="text-xs font-medium text-blue-700 mt-0.5">
+                    {isMultiIssueMode
                       ? "Split-Screen Multi-Authority Dispatch (e.g. Road Repair & Sewage)"
                       : `Category: ${category}`}
                   </p>
@@ -934,27 +943,27 @@ const ReportForm: React.FC<ReportFormProps> = ({
               </div>
 
               {isMultiIssueMode ? (
-                <div className="space-y-3">
-                  <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-teal-950 text-white border-2 border-indigo-500/40 rounded-2xl p-4 shadow-lg space-y-2">
+                <div className="space-y-3.5">
+                  <div className="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-4 sm:p-5 space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <Split className="w-4 h-4 text-indigo-400" />
-                      <span className="text-xs font-black uppercase tracking-wider text-amber-300">
+                      <Split className="w-4 h-4 text-blue-700" />
+                      <span className="text-xs font-bold text-blue-900">
                         Dual-Issue Photo Review
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-xs text-slate-700 leading-relaxed">
                       Upload or take a photo showing <strong>two civic issues</strong> (for example, road damage and overflowing sewage). The system helps separate both issues and prepare notices for each responsible department.
                     </p>
                   </div>
 
                   {/* Quick Demo Preset */}
-                  <div className="bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-white">
+                  <div className="mg-card p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="space-y-0.5 text-center sm:text-left">
-                      <div className="flex items-center justify-center sm:justify-start gap-1.5 text-amber-400 font-black text-xs uppercase tracking-wider">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>Try Demo: Road Repair & Sewage Overflow</span>
+                      <div className="flex items-center justify-center sm:justify-start gap-1.5 text-blue-800 font-semibold text-xs">
+                        <Sparkles className="w-3.5 h-3.5 text-blue-700" />
+                        <span>Try Demo: Road Repair &amp; Sewage Overflow</span>
                       </div>
-                      <p className="text-[10px] text-slate-400">
+                      <p className="text-[11px] text-slate-600">
                         Auto-loads sample civic evidence photo with cracked road + sewage drain
                       </p>
                     </div>
@@ -967,38 +976,40 @@ const ReportForm: React.FC<ReportFormProps> = ({
                         setManualAddress("Palani Highway Corridor & Drainage Junction, Ward 11");
                         setDescription("Cracked asphalt carriageway with deep potholes (~15cm) directly adjacent to overflowing municipal sewage drain creating severe road transit risk and biological wastewater runoff.");
                       }}
-                      className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-[10px] uppercase tracking-wider rounded-xl shadow-md active:scale-95 transition-all shrink-0 flex items-center justify-center gap-1.5"
+                      className="w-full sm:w-auto px-4 py-2.5 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs rounded-xl transition-all shadow-sm shrink-0 flex items-center justify-center gap-1.5"
                     >
-                      <Zap className="w-3.5 h-3.5 fill-slate-950" />
-                      <span>Load Road & Sewage Demo</span>
+                      <Zap className="w-3.5 h-3.5" />
+                      <span>Load Road &amp; Sewage Demo</span>
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="bg-indigo-50 border border-indigo-200/70 rounded-2xl p-4 text-xs text-indigo-950 font-medium flex items-start gap-3 shadow-sm">
-                  <span className="text-base">🔍</span>
+                <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-4 text-xs text-slate-700 flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
                   <div className="leading-relaxed">
-                    <span className="font-black uppercase text-[10px] tracking-wider block text-indigo-900 mb-0.5">Photo Evidence Guidelines</span>
+                    <span className="font-semibold text-blue-900 block mb-0.5">Photo Evidence Guidelines</span>
                     Photograph the actual <strong>municipal infrastructure or public site</strong>. Photos of unrelated personal or household items cannot be accepted for civic complaints.
                   </div>
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <button 
-                  onClick={() => (document.getElementById('img-in') as HTMLInputElement | null)?.click()} 
-                  className="p-8 bg-white border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-[2rem] text-center active:scale-95 transition-all"
+              <div className="grid grid-cols-2 gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => (document.getElementById('img-in') as HTMLInputElement | null)?.click()}
+                  className="p-6 bg-white border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/40 rounded-2xl text-center transition-all flex flex-col items-center gap-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
-                  <div className="text-2xl mb-2">📸</div>
-                  <p className="text-[9px] font-black text-slate-600 uppercase">Add Photos</p>
+                  <Camera className="w-6 h-6 text-blue-700" />
+                  <p className="text-xs font-semibold text-slate-800">Add Photos</p>
                 </button>
-                
-                <button 
-                  onClick={() => (document.getElementById('vid-in') as HTMLInputElement | null)?.click()} 
-                  className="p-8 bg-white border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-[2rem] text-center active:scale-95 transition-all"
+
+                <button
+                  type="button"
+                  onClick={() => (document.getElementById('vid-in') as HTMLInputElement | null)?.click()}
+                  className="p-6 bg-white border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/40 rounded-2xl text-center transition-all flex flex-col items-center gap-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
-                  <div className="text-2xl mb-2">📹</div>
-                  <p className="text-[9px] font-black text-slate-600 uppercase">Video Evidence</p>
+                  <Video className="w-6 h-6 text-blue-700" />
+                  <p className="text-xs font-semibold text-slate-800">Video Evidence</p>
                 </button>
               </div>
 
@@ -1047,49 +1058,49 @@ const ReportForm: React.FC<ReportFormProps> = ({
 
               {/* Evidence Previews */}
               {(images.length > 0 || video || isOptimizingImages) && (
-                <div className="space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-                  <div className="flex justify-between items-center px-1">
+                <div className="space-y-2.5 bg-white p-4 rounded-2xl border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider">
+                      <span className="text-xs font-semibold text-slate-700 tabular-nums">
                         Attached Files ({images.length + (video ? 1 : 0)})
                       </span>
                       {isOptimizingImages && (
-                        <span className="inline-flex items-center gap-1 text-[8px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold animate-pulse">
-                          <Zap className="w-2.5 h-2.5 text-emerald-600" /> Optimizing photo...
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-blue-700">
+                          <Zap className="w-3 h-3" /> Optimizing photo...
                         </span>
                       )}
                     </div>
                     {images.length > 0 && (
-                      <button 
+                      <button
                         type="button"
-                        onClick={() => { setImages([]); setVideo(null); }} 
-                        className="text-[8px] font-mono text-rose-500 uppercase font-bold hover:underline"
+                        onClick={() => { setImages([]); setVideo(null); }}
+                        className="text-[11px] font-semibold text-red-600 hover:underline"
                       >
                         Clear All
                       </button>
                     )}
                   </div>
-                  <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
+                  <div className="flex gap-2.5 overflow-x-auto no-scrollbar py-1">
                     {images.map((img, i) => (
-                      <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border-2 border-indigo-400/70 shadow-sm flex-shrink-0 group">
+                      <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 flex-shrink-0">
                         <img src={img} className="w-full h-full object-cover" alt="Proof" />
-                        <button 
+                        <button
                           type="button"
-                          onClick={() => setImages(prev => prev.filter((_, idx) => idx !== i))} 
-                          className="absolute top-1 right-1 bg-rose-600 hover:bg-rose-700 text-white w-5 h-5 rounded-full text-[9px] flex items-center justify-center font-bold shadow"
+                          onClick={() => setImages(prev => prev.filter((_, idx) => idx !== i))}
+                          className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white w-5 h-5 rounded-lg text-[10px] flex items-center justify-center font-bold"
                         >
                           ✕
                         </button>
                       </div>
                     ))}
                     {video && (
-                      <div className="relative w-20 h-20 rounded-xl overflow-hidden border-2 border-indigo-500 shadow-sm flex-shrink-0">
+                      <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-blue-600 flex-shrink-0">
                         <video src={video} className="w-full h-full object-cover" muted loop autoPlay />
-                        <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center text-[9px] font-black text-white uppercase">Video</div>
-                        <button 
+                        <div className="absolute inset-0 bg-blue-900/30 flex items-center justify-center text-[10px] font-semibold text-white uppercase">Video</div>
+                        <button
                           type="button"
-                          onClick={() => setVideo(null)} 
-                          className="absolute top-1 right-1 bg-rose-600 hover:bg-rose-700 text-white w-5 h-5 rounded-full text-[8px] flex items-center justify-center font-bold shadow"
+                          onClick={() => setVideo(null)}
+                          className="absolute top-1 right-1 bg-red-600 hover:bg-red-700 text-white w-5 h-5 rounded-lg text-[10px] flex items-center justify-center font-bold"
                         >
                           ✕
                         </button>
@@ -1098,16 +1109,10 @@ const ReportForm: React.FC<ReportFormProps> = ({
                   </div>
 
                   {isMultiIssueMode && images.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-200/60 text-[8.5px] font-mono font-bold">
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 border border-indigo-300">
-                        🛣️ Target 1: PWD Road Repair
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md bg-teal-100 text-teal-800 border border-teal-300">
-                        🌊 Target 2: Municipal Sewerage
-                      </span>
-                      <span className="text-slate-400 font-sans text-[8px] font-medium">
-                        &bull; AI Split Screen ready
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-[10px] font-semibold text-blue-800">
+                      <span>Target 1: PWD Road Repair</span>
+                      <span aria-hidden="true">&middot;</span>
+                      <span>Target 2: Municipal Sewerage</span>
                     </div>
                   )}
                 </div>
@@ -1115,22 +1120,22 @@ const ReportForm: React.FC<ReportFormProps> = ({
 
               {/* Description */}
               <div className="space-y-1.5">
-                <label className="text-[9px] font-black uppercase text-slate-500 tracking-wider block">
-                  Incident Description & Details
+                <label className="text-sm font-semibold text-slate-800 block">
+                  Incident Description &amp; Details
                 </label>
-                <textarea 
-                  value={description} 
-                  onChange={(e) => setDescription(e.target.value)} 
-                  placeholder="Describe the defect, location details, or hazard..." 
-                  className="w-full bg-white border border-slate-200 focus:border-indigo-500 rounded-2xl p-3.5 text-xs font-medium min-h-[90px] outline-none shadow-sm transition-colors" 
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe the defect, location details, or hazard..."
+                  className="w-full bg-white border border-slate-200 hover:border-slate-300 focus:border-blue-700 rounded-xl p-3.5 text-sm text-slate-900 placeholder:text-slate-400 min-h-[96px] outline-none transition-all shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 />
               </div>
 
-              <button 
+              <button
                 type="button"
-                disabled={images.length === 0 && !video} 
-                onClick={() => setStep(3)} 
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-black py-4 rounded-2xl shadow-xl disabled:opacity-30 active:scale-95 text-xs uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+                disabled={images.length === 0 && !video}
+                onClick={() => setStep(3)}
+                className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl disabled:opacity-40 text-sm transition-all shadow-sm flex items-center justify-center gap-2"
               >
                 <span>Proceed to Step 3: Location Lock</span>
                 <ArrowRight className="w-4 h-4" />
@@ -1142,45 +1147,43 @@ const ReportForm: React.FC<ReportFormProps> = ({
           {/* STEP 3 - FINALIZATION & LOCATION VERIFICATION */}
           {/* ========================================================================= */}
           {step === 3 && (
-            <div className="space-y-5 animate-in slide-in-from-right-4">
-              <div className="flex items-center gap-3">
-                <button 
+            <div className="space-y-5">
+              <div className="flex items-center gap-3 pb-3 border-b border-slate-200/80">
+                <button
                   type="button"
-                  onClick={() => setStep(2)} 
-                  className="p-2.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl active:scale-90 transition-all text-slate-700 font-bold"
+                  onClick={() => setStep(2)}
+                  className="w-9 h-9 bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 hover:text-blue-700 rounded-xl flex items-center justify-center text-slate-700 font-semibold transition-all shrink-0 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
                   ←
                 </button>
                 <div>
                   <h3 className="text-lg font-bold tracking-tight text-slate-900">Location &amp; Department Routing</h3>
-                  <p className="text-xs font-medium text-indigo-600 mt-0.5">Step 3 of 3 &bull; Location &amp; Authority Details</p>
+                  <p className="text-xs font-medium text-blue-700 mt-0.5">Step 3 of 3 &middot; Location &amp; Authority Details</p>
                 </div>
               </div>
 
               {/* GPS & Location Box */}
-              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-indigo-600" />
-                    GPS Coordinates & Landmark
+              <div className="mg-card p-5 space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-blue-700" />
+                    <span>GPS Coordinates &amp; Landmark</span>
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    {location.lat && (
-                      <span className="text-[8px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                        GPS Locked ✓
-                      </span>
-                    )}
-                  </div>
+                  {location.lat && (
+                    <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/80">
+                      GPS Locked
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex gap-2">
-                  <button 
+                  <button
                     type="button"
-                    onClick={handleGetGPS} 
-                    className={`py-3 px-4 rounded-xl flex items-center justify-center gap-2 font-black text-[9px] uppercase tracking-wider transition-all shrink-0 ${
-                      location.lat 
-                        ? 'bg-emerald-600 text-white shadow-md' 
-                        : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md'
+                    onClick={handleGetGPS}
+                    className={`py-2.5 px-3.5 rounded-xl flex items-center justify-center gap-1.5 font-semibold text-xs transition-all shrink-0 shadow-sm ${
+                      location.lat
+                        ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                        : 'bg-blue-700 hover:bg-blue-800 text-white'
                     }`}
                   >
                     {isDetectingLocation ? (
@@ -1191,17 +1194,17 @@ const ReportForm: React.FC<ReportFormProps> = ({
                     <span>{location.lat ? "Re-Check GPS" : "Get GPS"}</span>
                   </button>
 
-                  <input 
-                    value={manualAddress} 
-                    onChange={(e) => setManualAddress(e.target.value)} 
-                    placeholder="Enter street address, landmark or civic ward..." 
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold shadow-inner outline-none focus:border-indigo-500 transition-colors" 
+                  <input
+                    value={manualAddress}
+                    onChange={(e) => setManualAddress(e.target.value)}
+                    placeholder="Enter street address, landmark or civic ward..."
+                    className="flex-1 bg-white border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-700 transition-all min-w-0"
                   />
                 </div>
 
                 {/* Quick Location Shortcuts */}
-                <div className="pt-2 border-t border-slate-100 flex items-center gap-2 flex-wrap">
-                  <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider">Quick Fill:</span>
+                <div className="pt-2.5 border-t border-slate-100 flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-semibold text-slate-500">Quick Fill:</span>
                   {[
                     { label: "Dindigul Central", addr: "Palani Highway Corridor, Dindigul Central Junction, Dindigul - 624001", lat: 10.3673, lng: 77.9803 },
                     { label: "Dindigul Bus Stand", addr: "Main Bazaar Road & Bus Stand Zone, Dindigul Municipal Ward 04", lat: 10.3621, lng: 77.9745 },
@@ -1216,46 +1219,46 @@ const ReportForm: React.FC<ReportFormProps> = ({
                         setManualAddress(preset.addr);
                         setIsJurisdictionConfirmed(true);
                       }}
-                      className="text-[8px] font-bold px-2 py-1 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 rounded-lg border border-slate-200 transition-colors"
+                      className="text-[10px] font-medium px-2.5 py-1 bg-slate-50 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200 text-slate-700 rounded-lg border border-slate-200 transition-all"
                     >
-                      📍 {preset.label}
+                      {preset.label}
                     </button>
                   ))}
                 </div>
               </div>
 
               {/* Dynamic Civic Administrative Jurisdiction Card */}
-              <div className="bg-gradient-to-r from-indigo-50/90 to-purple-50/90 border border-indigo-200/80 rounded-2xl p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-indigo-950 flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-indigo-600" />
-                    Civic Administrative Authority
+              <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-blue-900 flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 text-blue-700" />
+                    <span>Civic Administrative Authority</span>
                   </span>
-                  <span className="text-[8px] font-mono text-indigo-700 font-bold bg-white px-2 py-0.5 rounded-full border border-indigo-200">
+                  <span className="text-[10px] font-medium text-blue-700">
                     Department Hierarchy
                   </span>
                 </div>
-                
-                <div className="bg-white/95 rounded-xl p-3 border border-indigo-100 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[10px] font-black text-indigo-950">
+
+                <div className="bg-white rounded-xl p-3.5 border border-blue-100 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-slate-900">
                       {resolveJurisdiction(manualAddress, location.lat, location.lng).regionName}
                     </div>
-                    <div className="text-[8px] text-slate-500 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5 truncate">
                       Apex: {resolveJurisdiction(manualAddress, location.lat, location.lng).jurisdiction.title}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowJurisdictionFlowchart(!showJurisdictionFlowchart)}
-                    className="text-[8.5px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-xl border border-indigo-200 shrink-0"
+                    className="text-[11px] font-semibold text-blue-700 hover:bg-blue-50 bg-white px-3 py-1.5 rounded-xl border border-blue-200 shrink-0 transition-all"
                   >
                     {showJurisdictionFlowchart ? "Hide Hierarchy" : "View Flowchart"}
                   </button>
                 </div>
               </div>
 
-              {/* JURISDICTION HIERARCHY FLOW CHART (COLLECTORATE -> RDO -> TAHSILDAR -> PWD) */}
+              {/* JURISDICTION HIERARCHY FLOW CHART */}
               {showJurisdictionFlowchart && (
                 <JurisdictionFlowchart
                   isConfirmed={isJurisdictionConfirmed}
@@ -1267,16 +1270,16 @@ const ReportForm: React.FC<ReportFormProps> = ({
               )}
 
               {submitError && (
-                <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+                <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-red-50 border border-red-200/80 text-red-800 text-xs font-medium">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                     <span>{submitError}</span>
                   </div>
                   <button
                     type="button"
                     disabled={isSubmitting}
                     onClick={() => handleSubmit()}
-                    className="px-3 py-1.5 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-semibold shrink-0 disabled:opacity-50"
+                    className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shrink-0 disabled:opacity-50"
                   >
                     Try Again
                   </button>
@@ -1284,11 +1287,11 @@ const ReportForm: React.FC<ReportFormProps> = ({
               )}
 
               {/* Submit Dispatch Action */}
-              <button 
+              <button
                 type="button"
-                disabled={isSubmitting || !manualAddress || (images.length === 0 && !video)} 
-                onClick={() => handleSubmit()} 
-                className="w-full bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 hover:from-indigo-500 hover:to-indigo-700 text-white font-black py-4 rounded-2xl shadow-xl shadow-indigo-600/30 flex items-center justify-center gap-2.5 active:scale-95 text-xs uppercase tracking-widest disabled:opacity-40 transition-all"
+                disabled={isSubmitting || !manualAddress || (images.length === 0 && !video)}
+                onClick={() => handleSubmit()}
+                className="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm disabled:opacity-40 transition-all shadow-sm"
               >
                 {isSubmitting ? (
                   <>
@@ -1297,12 +1300,12 @@ const ReportForm: React.FC<ReportFormProps> = ({
                   </>
                 ) : isMultiIssueMode ? (
                   <>
-                    <Split className="w-4 h-4 text-amber-300" />
+                    <Split className="w-4 h-4" />
                     <span>Review Dual Issues &amp; Prepare Notices</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <ArrowRight className="w-4 h-4" />
                     <span>Submit Complaint &amp; Prepare Notice</span>
                   </>
                 )}
@@ -1335,46 +1338,46 @@ const ReportForm: React.FC<ReportFormProps> = ({
         const sampleMail = generateDepartmentMail(demoReport);
 
         return (
-          <div className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
-              <div className="bg-slate-900 text-white p-5 flex items-center justify-between border-b border-slate-800">
+          <div className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div className="mg-modal max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+              <div className="bg-white text-slate-900 p-5 flex items-center justify-between border-b border-slate-100">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center text-white">
-                    <Mail className="w-5 h-5" />
+                  <div className="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center text-white shrink-0 shadow-sm">
+                    <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-black italic uppercase tracking-tight text-white">
+                    <h3 className="text-sm font-bold text-slate-900">
                       Department Mail Specification
                     </h3>
-                    <p className="text-[9px] text-slate-400 font-mono">
-                      {sampleMail.departmentName} &bull; {templatePreviewCategory}
+                    <p className="text-[11px] text-slate-500 font-mono">
+                      {sampleMail.departmentName} &middot; {templatePreviewCategory}
                     </p>
                   </div>
                 </div>
-                <button 
+                <button
                   onClick={() => setTemplatePreviewCategory(null)}
-                  className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+                  className="w-8 h-8 rounded-xl bg-white hover:bg-blue-50 border border-slate-200 flex items-center justify-center text-slate-600 hover:text-blue-700 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="bg-slate-50 p-4 border-b border-slate-200 space-y-1.5 text-xs font-mono">
+              <div className="bg-slate-50/80 p-4 border-b border-slate-100 space-y-1.5 text-xs font-mono">
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-bold text-[10px] uppercase w-16">To:</span>
-                  <span className="font-bold text-slate-900 bg-white px-2 py-0.5 rounded border border-slate-200 truncate">
+                  <span className="text-slate-500 font-semibold text-[10px] uppercase w-16">To:</span>
+                  <span className="font-semibold text-slate-900 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200 truncate">
                     {sampleMail.to}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-bold text-[10px] uppercase w-16">CC:</span>
-                  <span className="text-slate-600 truncate text-[11px]">
+                  <span className="text-slate-500 font-semibold text-[10px] uppercase w-16">CC:</span>
+                  <span className="text-slate-700 truncate text-[11px]">
                     {sampleMail.cc}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-bold text-[10px] uppercase w-16">Subject:</span>
-                  <span className="font-bold text-slate-800 text-[11px] truncate">
+                  <span className="text-slate-500 font-semibold text-[10px] uppercase w-16">Subject:</span>
+                  <span className="font-semibold text-slate-900 text-[11px] truncate">
                     {sampleMail.subject}
                   </span>
                 </div>
@@ -1384,7 +1387,7 @@ const ReportForm: React.FC<ReportFormProps> = ({
                 {sampleMail.body}
               </div>
 
-              <div className="p-4 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-3">
+              <div className="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -1393,15 +1396,15 @@ const ReportForm: React.FC<ReportFormProps> = ({
                     setCopiedNotification(true);
                     setTimeout(() => setCopiedNotification(false), 2000);
                   }}
-                  className="px-4 py-3 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-2 active:scale-95 transition-all shadow-sm"
+                  className="px-4 py-2 bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 flex items-center gap-2 transition-all"
                 >
-                  {copiedNotification ? <CheckCircle className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-slate-500" />}
+                  {copiedNotification ? <CheckCircle className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4 text-blue-700" />}
                   <span>{copiedNotification ? "Copied Template!" : "Copy Template Text"}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setTemplatePreviewCategory(null)}
-                  className="py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-black uppercase tracking-wider active:scale-95 transition-all"
+                  className="py-2 px-5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-xs font-semibold transition-all shadow-sm"
                 >
                   Close
                 </button>

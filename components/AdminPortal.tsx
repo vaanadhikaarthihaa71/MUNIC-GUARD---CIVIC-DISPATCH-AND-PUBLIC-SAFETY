@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { AdminComplaintRecord, ApprovalStatus, Report } from '../types';
 import { TelephonyDashboard } from './TelephonyDashboard';
+import { BrandLockup } from './BrandLockup';
 
 interface AdminPortalProps {
   adminName: string;
@@ -38,9 +39,9 @@ const formatDate = (timestamp: number): string => {
 };
 
 const statusStyles: Record<ApprovalStatus, string> = {
-  Pending: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
-  Approved: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-  Rejected: 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+  Pending: 'bg-amber-50 text-amber-800 border-amber-200',
+  Approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  Rejected: 'bg-red-50 text-red-800 border-red-200'
 };
 
 const statusLabels: Record<ApprovalStatus, string> = {
@@ -50,9 +51,9 @@ const statusLabels: Record<ApprovalStatus, string> = {
 };
 
 const StatusIcon: React.FC<{ status: ApprovalStatus }> = ({ status }) => {
-  if (status === 'Approved') return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
-  if (status === 'Rejected') return <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />;
-  return <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />;
+  if (status === 'Approved') return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />;
+  if (status === 'Rejected') return <XCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />;
+  return <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />;
 };
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
@@ -155,23 +156,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const rejectedCount = complaints.filter((c) => c.approvalStatus === 'Rejected').length;
 
   return (
-    <div className="h-screen w-full bg-slate-950 text-white flex flex-col overflow-y-auto">
+    <div className="h-screen w-full bg-slate-50/70 text-slate-900 flex flex-col overflow-y-auto">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-xl border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-600/30 shrink-0">
-              <Shield className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg sm:text-xl font-black italic uppercase tracking-tighter leading-none">
-                Munic Guard Admin Portal
-              </h1>
-              <p className="text-[10px] font-mono text-indigo-300 uppercase tracking-widest mt-1">
-                {adminName} &bull; Authority Review Dashboard
-              </p>
-            </div>
-          </div>
+      <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <BrandLockup
+            variant="inline"
+            size="sm"
+            subtitle={`Admin Portal · ${adminName}`}
+          />
 
           <div className="flex items-center gap-2 flex-wrap">
             {view === 'complaints' ? (
@@ -180,15 +173,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => fetchComplaints()}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-xs font-semibold text-slate-700 hover:text-blue-700 transition-all disabled:opacity-60 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-blue-700 ${refreshing ? 'animate-spin' : ''}`} />
                   <span>Refresh</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setView('telephony')}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-bold text-indigo-200 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-xs font-semibold text-white transition-all shadow-sm"
                 >
                   <PhoneIncoming className="w-3.5 h-3.5" />
                   <span>Telephony Console</span>
@@ -201,7 +194,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   setView('complaints');
                   fetchComplaints();
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-xs font-semibold text-white transition-all shadow-sm"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Complaints</span>
@@ -211,7 +204,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-rose-950 border border-slate-700 hover:border-rose-500/50 text-xs font-bold text-slate-300 hover:text-rose-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-xs font-semibold text-slate-700 hover:text-red-700 transition-all shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -221,7 +214,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
         {view === 'telephony' ? (
           <div className="max-w-3xl mx-auto">
             <TelephonyDashboard
@@ -239,46 +232,57 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
         ) : (
           <>
+            <div className="flex items-end justify-between gap-3 pb-3 border-b border-slate-200">
+              <div>
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                  Authority <span className="text-blue-700">Review Dashboard</span>
+                </h1>
+                <p className="text-xs text-slate-600 mt-1">
+                  Review citizen submissions and update department approval status.
+                </p>
+              </div>
+            </div>
+
             {/* Compact Status Summary */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">Total</span>
-                <p className="text-2xl font-black text-white mt-0.5">{complaints.length}</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div className="mg-card px-5 py-4 hover:border-blue-200 transition-colors">
+                <span className="text-[11px] font-semibold text-slate-500">Total Complaints</span>
+                <p className="text-2xl font-bold text-slate-900 tabular-nums mt-1.5">{complaints.length}</p>
               </div>
-              <div className="bg-slate-900 border border-amber-500/30 rounded-2xl px-4 py-3">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300">Pending Authority Approval</span>
-                <p className="text-2xl font-black text-amber-300 mt-0.5">{pendingCount}</p>
+              <div className="mg-card px-5 py-4 hover:border-amber-200 transition-colors">
+                <span className="text-[11px] font-semibold text-slate-500">Pending Approval</span>
+                <p className="text-2xl font-bold text-amber-700 tabular-nums mt-1.5">{pendingCount}</p>
               </div>
-              <div className="bg-slate-900 border border-emerald-500/30 rounded-2xl px-4 py-3">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300">Approved</span>
-                <p className="text-2xl font-black text-emerald-300 mt-0.5">{approvedCount}</p>
+              <div className="mg-card px-5 py-4 hover:border-emerald-200 transition-colors">
+                <span className="text-[11px] font-semibold text-slate-500">Approved</span>
+                <p className="text-2xl font-bold text-emerald-700 tabular-nums mt-1.5">{approvedCount}</p>
               </div>
-              <div className="bg-slate-900 border border-rose-500/30 rounded-2xl px-4 py-3">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-rose-300">Rejected</span>
-                <p className="text-2xl font-black text-rose-300 mt-0.5">{rejectedCount}</p>
+              <div className="mg-card px-5 py-4 hover:border-red-200 transition-colors">
+                <span className="text-[11px] font-semibold text-slate-500">Rejected</span>
+                <p className="text-2xl font-bold text-red-700 tabular-nums mt-1.5">{rejectedCount}</p>
               </div>
             </div>
 
             {/* Alerts */}
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-medium">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200/80 text-red-800 text-xs font-medium">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
             {toast && (
-              <div className="flex items-center gap-2 p-3 rounded-2xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 text-xs font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-medium">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{toast}</span>
               </div>
             )}
 
             {/* Central Complaint Management Table (Strictly 7 Columns) */}
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+            <div className="mg-card overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse min-w-[820px]">
                   <thead>
-                    <tr className="bg-slate-950/80 border-b border-slate-800 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                    <tr className="bg-blue-50/70 border-b border-slate-200 text-[11px] font-semibold text-blue-900">
                       <th className="py-3.5 px-4 whitespace-nowrap">Date of Complaint Registration</th>
                       <th className="py-3.5 px-4 whitespace-nowrap">Citizen Name</th>
                       <th className="py-3.5 px-4 whitespace-nowrap">Citizen Phone Number</th>
@@ -288,19 +292,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <th className="py-3.5 px-4 whitespace-nowrap">Approval of Authority</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80 text-xs">
+                  <tbody className="divide-y divide-slate-200 text-xs">
                     {loading ? (
                       <tr>
-                        <td colSpan={7} className="py-16 text-center text-slate-400">
+                        <td colSpan={7} className="py-16 text-center text-slate-600">
                           <div className="inline-flex items-center gap-2">
-                            <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
+                            <Loader2 className="w-4 h-4 animate-spin text-blue-700" />
                             <span>Loading complaints...</span>
                           </div>
                         </td>
                       </tr>
                     ) : complaints.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-16 text-center text-slate-400">
+                        <td colSpan={7} className="py-16 text-center text-slate-500">
                           No complaints have been registered yet.
                         </td>
                       </tr>
@@ -308,21 +312,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       complaints.map((item) => (
                         <tr
                           key={item.id}
-                          className="hover:bg-slate-800/40 transition-colors align-middle"
+                          className="hover:bg-blue-50/40 transition-colors align-middle"
                         >
-                          <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-300">
+                          <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-slate-600 tabular-nums">
                             {formatDate(item.registeredAt)}
                           </td>
-                          <td className="py-3.5 px-4 font-semibold text-white">
+                          <td className="py-3.5 px-4 font-semibold text-slate-900">
                             {item.citizenName || 'Not provided'}
                           </td>
-                          <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-indigo-200">
+                          <td className="py-3.5 px-4 whitespace-nowrap font-mono text-[11px] text-blue-800 tabular-nums">
                             {item.citizenPhone || 'Not provided'}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-200">
+                          <td className="py-3.5 px-4 text-slate-800 font-medium">
                             {item.department || item.category || 'Not specified'}
                           </td>
-                          <td className="py-3.5 px-4 text-slate-300 max-w-[240px]">
+                          <td className="py-3.5 px-4 text-slate-600 max-w-[240px]">
                             <span className="line-clamp-2">{item.location || 'Not provided'}</span>
                           </td>
                           <td className="py-3.5 px-4 text-center">
@@ -335,7 +339,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                     alt: `Complaint ${item.id}`
                                   })
                                 }
-                                className="inline-flex rounded-xl overflow-hidden border border-slate-700 hover:border-indigo-400 transition-colors"
+                                className="inline-flex rounded-xl overflow-hidden border border-slate-200 hover:border-blue-400 transition-colors"
                                 title="Click to preview image"
                               >
                                 <img
@@ -346,7 +350,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 />
                               </button>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 font-mono">
+                              <span className="inline-flex items-center gap-1 text-[10px] text-slate-400 font-mono">
                                 <ImageIcon className="w-3.5 h-3.5" />
                                 <span>{item.image ? 'Unavailable' : 'None'}</span>
                               </span>
@@ -362,20 +366,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                                 onChange={(e) =>
                                   handleApprovalChange(item.id, e.target.value as ApprovalStatus)
                                 }
-                                className={`text-[11px] font-bold px-2.5 py-1.5 rounded-xl border bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer disabled:opacity-50 ${statusStyles[item.approvalStatus] || statusStyles.Pending}`}
+                                className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer disabled:opacity-50 ${statusStyles[item.approvalStatus] || statusStyles.Pending}`}
                               >
-                                <option value="Pending" className="bg-slate-950 text-amber-300">
+                                <option value="Pending" className="bg-white text-amber-800">
                                   Pending Authority Approval
                                 </option>
-                                <option value="Approved" className="bg-slate-950 text-emerald-300">
+                                <option value="Approved" className="bg-white text-emerald-800">
                                   Approved
                                 </option>
-                                <option value="Rejected" className="bg-slate-950 text-rose-300">
+                                <option value="Rejected" className="bg-white text-red-800">
                                   Rejected
                                 </option>
                               </select>
                               {updatingId === item.id && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-700" />
                               )}
                             </div>
                           </td>
@@ -393,17 +397,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* Image Preview Modal */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
           onClick={() => setPreviewImage(null)}
         >
           <div
-            className="relative max-w-3xl w-full bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden shadow-2xl"
+            className="relative max-w-3xl w-full mg-modal overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setPreviewImage(null)}
-              className="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-white flex items-center justify-center"
+              className="absolute top-3 right-3 w-9 h-9 rounded-xl bg-white/95 hover:bg-blue-50 border border-slate-200 text-slate-800 flex items-center justify-center shadow-sm transition-colors"
               aria-label="Close image preview"
             >
               <X className="w-4 h-4" />
@@ -411,7 +415,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <img
               src={previewImage.src}
               alt={previewImage.alt}
-              className="w-full max-h-[80vh] object-contain bg-slate-950"
+              className="w-full max-h-[80vh] object-contain bg-slate-50"
             />
           </div>
         </div>

@@ -16,6 +16,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { downloadExcelWorkbook, downloadCsvFile, formatReportsForExcel } from '../utils/excelExport';
+import { BRAND_NAME, BRAND_TAGLINE } from './BrandLockup';
 
 interface ExcelRecordsSheetProps {
   reports: Report[];
@@ -124,25 +125,25 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
   return (
     <div className="space-y-4">
       {/* EXCEL APPLICATION WINDOW FRAME */}
-      <div className="bg-white rounded-3xl border-2 border-emerald-700/60 shadow-2xl overflow-hidden flex flex-col">
+      <div className="mg-card overflow-hidden flex flex-col">
         
-        {/* 1. GREEN EXCEL TITLE BAR */}
-        <div className="bg-emerald-800 text-white px-4 py-2.5 flex items-center justify-between border-b border-emerald-900 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-white text-emerald-800 font-black flex items-center justify-center text-xs shadow">
-              <span className="font-serif font-black">X</span>
+        {/* 1. WORKBOOK TITLE BAR */}
+        <div className="bg-blue-700 text-white px-4 py-3 flex items-center justify-between border-b border-blue-800/40 shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-white text-blue-700 font-bold flex items-center justify-center text-xs shadow-xs">
+              <FileSpreadsheet className="w-4 h-4" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-black tracking-wide text-white font-mono">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold tracking-wide text-white font-mono">
                   Municipal_Guard_Records.xlsx
                 </span>
-                <span className="bg-emerald-950/70 text-emerald-200 border border-emerald-600/60 text-[8px] font-mono px-2 py-0.2 rounded font-bold uppercase">
+                <span className="bg-blue-800/80 text-blue-100 border border-blue-500/40 text-[8.5px] font-mono px-2 py-0.5 rounded-lg font-semibold uppercase">
                   Excel Workbook &bull; Saved
                 </span>
               </div>
-              <p className="text-[8.5px] text-emerald-200/90 font-mono">
-                {filteredReports.length} Rows &bull; Munic Guard Civic Grievance & Dispatch Records Database
+              <p className="text-[9px] text-blue-100 font-mono tabular-nums">
+                {filteredReports.length} Rows &bull; {BRAND_NAME} &bull; {BRAND_TAGLINE}
               </p>
             </div>
           </div>
@@ -151,7 +152,7 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
             <button
               type="button"
               onClick={handleDownloadXlsx}
-              className="bg-emerald-500 hover:bg-emerald-400 text-emerald-950 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md active:scale-95 transition-all"
+              className="bg-white hover:bg-blue-50 text-blue-800 px-3.5 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-xs"
               title="Download Microsoft Excel .xlsx spreadsheet"
             >
               <Download className="w-3.5 h-3.5" />
@@ -161,13 +162,13 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
         </div>
 
         {/* 2. EXCEL RIBBON & QUICK CONTROLS */}
-        <div className="bg-slate-100 border-b border-slate-300 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div className="bg-slate-50/80 border-b border-slate-200/80 p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           {/* Action Buttons */}
           <div className="flex items-center gap-1.5 flex-wrap">
             <button
               type="button"
               onClick={handleDownloadXlsx}
-              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-[9.5px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
+              className="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-xl text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>Save as Excel (.xlsx)</span>
@@ -176,19 +177,19 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[9.5px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-xs active:scale-95 transition-all"
+              className="px-3 py-2 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <Download className="w-3.5 h-3.5 text-blue-700" />
               <span>Export CSV</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyTsv}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[9.5px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-xs active:scale-95 transition-all"
+              className="px-3 py-2 bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
               title="Copy table data to paste directly into Excel or Google Sheets"
             >
-              {copiedTsv ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+              {copiedTsv ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5 text-blue-700" />}
               <span>{copiedTsv ? 'Copied Table!' : 'Copy for Excel/Sheets'}</span>
             </button>
 
@@ -196,7 +197,7 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
               <button
                 type="button"
                 onClick={onResetDemoData}
-                className="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 rounded-lg text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all"
+                className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-colors"
                 title="Reload demo civic records"
               >
                 <RefreshCw className="w-3 h-3 text-amber-700" />
@@ -208,20 +209,20 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
           {/* Search Box & Category Filter */}
           <div className="flex items-center gap-2 flex-1 sm:flex-initial">
             <div className="relative flex-1 sm:w-48">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search cell / keyword..."
-                className="w-full bg-white border border-slate-300 rounded-lg pl-8 pr-2.5 py-1.5 text-[10px] text-slate-800 placeholder-slate-400 font-mono focus:outline-none focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600"
+                className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-[10.5px] text-slate-800 placeholder-slate-400 font-mono focus:outline-none focus:ring-1 focus:ring-blue-700 focus:border-blue-700"
               />
             </div>
 
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-[10px] text-slate-700 font-bold focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-[10.5px] text-slate-700 font-semibold focus:outline-none focus:ring-1 focus:ring-blue-700"
             >
               <option value="All">All Categories</option>
               {Object.values(Category).map(cat => (
@@ -232,14 +233,14 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
         </div>
 
         {/* 3. EXCEL FORMULA BAR */}
-        <div className="bg-white border-b border-slate-300 px-3 py-1.5 flex items-center gap-2 text-xs font-mono select-none shrink-0">
+        <div className="bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2 text-xs font-mono select-none shrink-0">
           {/* Cell Address Name Box */}
-          <div className="w-16 px-2 py-1 bg-slate-50 border border-slate-300 rounded text-center font-bold text-slate-800 text-[10px] shadow-inner">
+          <div className="w-16 px-2 py-1 bg-slate-50 border border-slate-200 rounded-lg text-center font-bold text-slate-800 text-[10px]">
             {cellAddress}
           </div>
 
           {/* Function fx symbol */}
-          <div className="text-slate-400 font-serif italic font-bold text-sm px-1 border-r border-slate-300 pr-2">
+          <div className="text-slate-400 font-serif italic font-bold text-sm px-1 border-r border-slate-200 pr-2">
             fx
           </div>
 
@@ -305,10 +306,10 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
                       key={report.id}
                       className={`border-b border-slate-200 transition-colors ${
                         isEven ? 'bg-white' : 'bg-slate-50/70'
-                      } hover:bg-emerald-50/50`}
+                      } hover:bg-blue-50/50`}
                     >
                       {/* Row Index Number (Excel Row Number Header) */}
-                      <td className="sticky left-0 z-10 bg-slate-100 hover:bg-slate-200 border-r border-slate-300 p-2 text-center text-[9.5px] font-bold text-slate-500 select-none shadow-xs">
+                      <td className="sticky left-0 z-10 bg-slate-100 hover:bg-slate-200 border-r border-slate-300 p-2 text-center text-[9.5px] font-bold text-slate-500 select-none tabular-nums">
                         {rowNum}
                       </td>
 
@@ -327,43 +328,43 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
                                 val: cellVal
                               });
                             }}
-                            className={`p-2 border-r border-slate-200 truncate ${col.width} cursor-pointer transition-all ${
+                            className={`p-2 border-r border-slate-200 truncate ${col.width} cursor-pointer transition-colors ${
                               isSelected
-                                ? 'outline-2 outline-emerald-600 -outline-offset-2 bg-emerald-50 text-emerald-950 font-bold'
-                                : 'hover:bg-emerald-50/30'
+                                ? 'outline-2 outline-blue-700 -outline-offset-2 bg-blue-50 text-blue-950 font-bold'
+                                : 'hover:bg-blue-50/30'
                             }`}
                             title={cellVal}
                           >
                             {/* Special formatting for specific columns */}
                             {col.key === 'id' ? (
-                              <span className="font-black text-indigo-900 font-mono flex items-center gap-1">
+                              <span className="font-bold text-blue-900 font-mono flex items-center gap-1 tabular-nums">
                                 {report.bookingSource === 'IVR_BUTTON_PHONE' && (
-                                  <span className="bg-amber-400 text-slate-950 text-[7px] font-black px-1 py-0.5 rounded leading-none shrink-0" title="Rural Button Phone IVR Booking (1800-419-6864)">
-                                    📞 IVR
+                                  <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[7.5px] font-bold px-1.5 py-0.5 rounded-lg leading-none shrink-0" title="Rural Button Phone IVR Booking (1800-419-6864)">
+                                    IVR
                                   </span>
                                 )}
                                 <span>{cellVal}</span>
                               </span>
                             ) : col.key === 'priority' ? (
-                              <span className={`px-1.5 py-0.5 rounded text-[8.5px] font-bold font-sans uppercase ${
+                              <span className={`px-2 py-0.5 rounded-lg text-[8.5px] font-bold font-sans uppercase border ${
                                 cellVal.toLowerCase().includes('critical') || cellVal.toLowerCase().includes('high')
-                                  ? 'bg-rose-100 text-rose-800'
-                                  : 'bg-amber-100 text-amber-800'
+                                  ? 'bg-red-50 text-red-700 border-red-200'
+                                  : 'bg-amber-50 text-amber-800 border-amber-200'
                               }`}>
                                 {cellVal}
                               </span>
                             ) : col.key === 'status' ? (
-                              <span className={`px-1.5 py-0.5 rounded text-[8.5px] font-bold font-sans uppercase ${
+                              <span className={`px-2 py-0.5 rounded-lg text-[8.5px] font-bold font-sans uppercase border ${
                                 cellVal.toLowerCase().includes('escalated')
-                                  ? 'bg-rose-600 text-white'
+                                  ? 'bg-red-600 text-white border-red-600'
                                   : cellVal.toLowerCase().includes('resolved')
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-indigo-100 text-indigo-800'
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : 'bg-blue-50 text-blue-800 border-blue-200'
                               }`}>
                                 {cellVal}
                               </span>
                             ) : col.key === 'email' ? (
-                              <span className="text-indigo-600 hover:underline font-mono">
+                              <span className="text-blue-700 hover:underline font-mono">
                                 {cellVal}
                               </span>
                             ) : (
@@ -381,39 +382,39 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
             </tbody>
 
             {/* Excel Total / Summary Row */}
-            <tfoot className="bg-slate-100 border-t-2 border-slate-400 font-bold text-slate-800 sticky bottom-0 z-10 select-none">
+            <tfoot className="bg-slate-50 border-t-2 border-slate-300 font-bold text-slate-800 sticky bottom-0 z-10 select-none">
               <tr>
-                <td className="sticky left-0 z-20 bg-slate-200 border-r border-slate-400 p-2 text-center text-[9px] text-slate-600">
+                <td className="sticky left-0 z-20 bg-slate-100 border-r border-slate-300 p-2 text-center text-[9px] text-slate-600">
                   ∑
                 </td>
-                <td className="p-2 border-r border-slate-300 font-black text-emerald-800 font-mono">
+                <td className="p-2 border-r border-slate-200 font-bold text-blue-800 font-mono tabular-nums">
                   =COUNTA ({filteredReports.length})
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal">
                   Total Records
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal">
                   {new Set(filteredReports.map(r => r.category)).size} Categories
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal truncate">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal truncate">
                   Munic Guard Civic Records
                 </td>
-                <td className="p-2 border-r border-slate-300 text-rose-700 font-mono font-bold">
+                <td className="p-2 border-r border-slate-200 text-red-700 font-mono font-bold tabular-nums">
                   {filteredReports.filter(r => r.urgencyLevel === 'High' || r.urgencyLevel === 'CRITICAL').length} Critical
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal truncate">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal truncate">
                   Municipal Corporation
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal truncate">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal truncate">
                   Official Department Channels
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal">
                   Munic Guard Area Boundary
                 </td>
-                <td className="p-2 border-r border-slate-300 text-slate-500 font-normal">
+                <td className="p-2 border-r border-slate-200 text-slate-500 font-normal">
                   Location Recorded
                 </td>
-                <td className="p-2 border-r border-slate-300 text-emerald-700 font-mono font-bold">
+                <td className="p-2 border-r border-slate-200 text-blue-700 font-mono font-bold">
                   Tracked Records
                 </td>
                 <td className="p-2 text-slate-400 font-normal text-[9px]">
@@ -425,22 +426,22 @@ export const ExcelRecordsSheet: React.FC<ExcelRecordsSheetProps> = ({
         </div>
 
         {/* 5. EXCEL BOTTOM SHEET TABS & STATUS BAR */}
-        <div className="bg-slate-100 border-t border-slate-300 p-2 flex items-center justify-between text-[10px] text-slate-600 shrink-0 select-none">
+        <div className="bg-slate-50/80 border-t border-slate-200 px-3 py-2 flex items-center justify-between text-[10px] text-slate-600 shrink-0 select-none">
           {/* Sheet tabs */}
           <div className="flex items-center gap-1">
-            <div className="bg-white border-t-2 border-emerald-600 px-3 py-1 text-slate-900 font-bold flex items-center gap-1.5 shadow-xs rounded-t">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <div className="bg-white border border-slate-200 border-t border-t-blue-600 px-3 py-1.5 text-slate-900 font-bold flex items-center gap-1.5 rounded-lg shadow-xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-700"></span>
               <span>Civic_Grievance_Records</span>
             </div>
-            <div className="px-2 py-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+            <div className="px-2 py-1 text-slate-400 hover:text-slate-600 cursor-pointer rounded-lg hover:bg-white transition-colors">
               <span>+</span>
             </div>
           </div>
 
           {/* Excel Status indicators */}
-          <div className="flex items-center gap-3 font-mono text-[9px] text-slate-500">
+          <div className="flex items-center gap-3 font-mono text-[9px] text-slate-500 tabular-nums">
             <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
               <span>READY</span>
             </span>
             <span className="hidden sm:inline">COUNT: {filteredReports.length}</span>
